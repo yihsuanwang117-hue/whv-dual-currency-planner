@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WHV Dual-Currency & Shift Planner | 澳打雙幣理財與工時規劃器</title>
+  <title>WHV Global Planner | Working Holiday Multi-Currency, Shift & Base Map</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#8C3B07">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%238C3B07'/%3E%3Ctext x='90' y='118' font-size='80' text-anchor='middle'%3E🦘%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%238C3B07'/%3E%3Ctext x='90' y='118' font-size='80' text-anchor='middle'%3E🌏%3C/text%3E%3C/svg%3E">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,12 +20,12 @@
   <style>
     .tab-active { border-bottom: 2px solid #8C3B07 !important; color: #8C3B07 !important; font-weight: 800 !important; }
     .gear-cat-active, .chart-btn-active, .cat-btn-active { background-color: #8C3B07 !important; color: #ffffff !important; border-color: #8C3B07 !important; }
-    .modal-sheet > div { max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-sheet > div { max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
     @media (max-width: 640px) {
       body { overflow-x: hidden; font-size: 14px; padding-bottom: 4.5rem; }
       input, select, textarea, button { min-height: 40px !important; font-size: 14px !important; }
       .modal-sheet { align-items: flex-end !important; padding: 0 !important; }
-      .modal-sheet > div { max-height: 86vh !important; overflow-y: auto !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .modal-sheet > div { max-height: 88vh !important; overflow-y: auto !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; width: 100% !important; max-width: 100% !important; }
       .hide-scrollbar::-webkit-scrollbar { display: none; }
       .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     }
@@ -34,8 +34,8 @@
       border-radius: 9999px; border: 2.5px solid #ffffff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
       transition: transform 0.15s ease;
     }
-    .custom-pin.active {
-      transform: scale(1.18); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4); z-index: 999 !important;
+    .custom-pin.home-base {
+      border: 3px solid #fef08a; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.45), 0 4px 12px rgba(0, 0, 0, 0.4);
     }
   </style>
 </head>
@@ -48,22 +48,23 @@
       <div class="flex items-center space-x-2.5 overflow-hidden">
         <div onclick="triggerAvatarUpload()" class="cursor-pointer flex-shrink-0" title="Click to change icon">
           <div id="headerAvatarContainer" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-800 flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-inner overflow-hidden border border-amber-900/20">
-            <span>AU</span>
+            <span>WHV</span>
           </div>
         </div>
         <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarFileSelect(event)">
         <div class="truncate">
-          <h1 id="headerMainTitle" class="text-sm sm:text-lg font-extrabold text-stone-900 truncate">WHV 澳打雙幣理財與工時規劃器</h1>
-          <p id="headerSubTitle" class="text-[10px] sm:text-xs text-stone-500 hidden sm:block">Dual-Currency Savings • Shift Planner • Focus & Travel Tracker</p>
+          <h1 id="headerMainTitle" class="text-sm sm:text-lg font-extrabold text-stone-900 truncate">WHV 全球打工度假雙幣理財與生活規劃器</h1>
+          <p id="headerSubTitle" class="text-[10px] sm:text-xs text-stone-500 hidden sm:block">Multi-Currency Savings • Shift Simulator • Global Timezone & Base Map</p>
         </div>
       </div>
 
       <!-- 右側功能控制區 -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-        <!-- 匯率 -->
+        <!-- 動態雙幣匯率 -->
         <div class="flex items-center bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-xs text-stone-600">
-          <span class="text-stone-400 font-mono" id="fxBaseLabel">A$1=</span>
-          <input type="number" id="fxRateInput" step="0.01" value="22.0" class="w-12 sm:w-14 bg-white border border-stone-300 rounded px-1 py-0.5 font-mono text-center font-bold text-stone-800 focus:outline-none !min-h-0" onchange="updateFxRate(this.value)">
+          <span class="text-stone-500 font-mono font-bold" id="fxBaseLabel">1 AUD=</span>
+          <input type="number" id="fxRateInput" step="0.001" value="22.0" class="w-14 sm:w-16 bg-white border border-stone-300 rounded px-1 py-0.5 font-mono text-center font-bold text-stone-800 focus:outline-none !min-h-0" onchange="updateFxRate(this.value)">
+          <span class="text-stone-400 font-mono ml-1 text-[10px]" id="fxTargetLabel">TWD</span>
           <button type="button" onclick="fetchLiveFxRate(true)" class="ml-1 text-stone-500 hover:text-amber-800 cursor-pointer !min-h-0" title="Fetch Live FX Rate">🔄</button>
         </div>
 
@@ -83,10 +84,10 @@
     <div class="max-w-5xl mx-auto px-2 sm:px-4 flex overflow-x-auto whitespace-nowrap gap-x-5 sm:gap-x-7 text-xs sm:text-sm hide-scrollbar border-t border-stone-100">
       <button type="button" onclick="switchTab('finance')" id="tab-finance" class="py-2.5 px-1 tab-active cursor-pointer flex-shrink-0" data-i18n="tab_finance">💰 雙幣財務</button>
       <button type="button" onclick="switchTab('planner')" id="tab-planner" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_planner">🧮 工時規劃</button>
-      <button type="button" onclick="switchTab('guide')" id="tab-guide" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_focus">🍅 專注時間軸</button>
-      <button type="button" onclick="switchTab('calendar')" id="tab-calendar" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_calendar">📅 時程日曆</button>
+      <button type="button" onclick="switchTab('guide')" id="tab-guide" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_focus">🍅 專注推進</button>
+      <button type="button" onclick="switchTab('calendar')" id="tab-calendar" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_calendar">📅 多時區日曆</button>
       <button type="button" onclick="switchTab('gear')" id="tab-gear" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_gear">🎒 裝備清單</button>
-      <button type="button" onclick="switchTab('map')" id="tab-map" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_map">🗺️ 踩點地圖</button>
+      <button type="button" onclick="switchTab('map')" id="tab-map" class="py-2.5 px-1 text-stone-500 hover:text-stone-800 cursor-pointer flex-shrink-0" data-i18n="tab_map">🗺️ 住處周邊地圖</button>
     </div>
   </header>
 
@@ -95,20 +96,18 @@
 
     <!-- ==================== TAB 1: 雙幣財務 ==================== -->
     <div id="content-finance" class="space-y-5">
-      <!-- 總資產與儲蓄進度主看板 -->
       <div class="bg-stone-900 rounded-2xl p-5 sm:p-6 text-white shadow-lg space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <span id="targetBadgeText" class="px-2.5 py-0.5 text-[11px] font-bold bg-amber-600/40 text-amber-300 rounded border border-amber-500/30">儲蓄目標：TWD 400,000</span>
+            <span id="targetBadgeText" class="px-2.5 py-0.5 text-[11px] font-bold bg-amber-600/40 text-amber-300 rounded border border-amber-500/30">Goal: 400,000 TWD</span>
             <div class="mt-2 flex items-baseline gap-2.5">
-              <h2 id="totalSavingsHome" class="text-3xl sm:text-4xl font-extrabold font-mono">TWD 0</h2>
-              <span id="totalSavingsPrimary" class="text-sm font-medium text-stone-400">≈ $0 AUD</span>
+              <h2 id="totalSavingsHome" class="text-3xl sm:text-4xl font-extrabold font-mono">0 TWD</h2>
+              <span id="totalSavingsPrimary" class="text-sm font-medium text-stone-400">≈ 0 AUD</span>
             </div>
-            <p id="remainingGapText" class="text-xs text-stone-400 mt-1">距離達成目標還差 TWD 400,000</p>
+            <p id="remainingGapText" class="text-xs text-stone-400 mt-1">Gap: 400,000 TWD</p>
           </div>
 
           <div class="flex flex-col items-start sm:items-end gap-2.5 w-full sm:w-auto">
-            <!-- 儲蓄進度小豬視覺化 -->
             <div class="flex items-center gap-2.5 bg-stone-800/90 border border-pink-500/30 rounded-xl px-3 py-1.5">
               <div id="piggy-bank-visual" class="w-24 h-14 shrink-0 flex items-center justify-center"></div>
               <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 whitespace-nowrap" id="piggy-tier-badge">0 / 10</span>
@@ -121,12 +120,12 @@
           </div>
         </div>
 
-        <!-- 快捷記帳模板 -->
+        <!-- 快捷記帳模板（動態套用設定的工作幣別） -->
         <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-2 border-t border-white/10">
           <span class="font-bold text-stone-300" data-i18n="quick_tx_label">⚡ 快捷記帳：</span>
-          <button type="button" onclick="applyQuickTxPreset('income', 'Salary', 'AUD', '', 'Weekly Pay')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-bold cursor-pointer !min-h-0" data-i18n="preset_pay">＋ 週薪入帳</button>
-          <button type="button" onclick="applyQuickTxPreset('expense', 'Rent', 'AUD', '', 'Weekly Rent')" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 font-bold cursor-pointer !min-h-0" data-i18n="preset_rent">－ 週繳房租</button>
-          <button type="button" onclick="applyQuickTxPreset('expense', 'Food', 'AUD', '', 'Groceries')" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-bold cursor-pointer !min-h-0" data-i18n="preset_food">－ 超市採買</button>
+          <button type="button" onclick="applyQuickTxPreset('income', 'Salary', appState.primaryCurrency, '', 'Weekly Pay')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-bold cursor-pointer !min-h-0" data-i18n="preset_pay">＋ 週薪入帳</button>
+          <button type="button" onclick="applyQuickTxPreset('expense', 'Rent', appState.primaryCurrency, '', 'Weekly Rent')" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 font-bold cursor-pointer !min-h-0" data-i18n="preset_rent">－ 週繳房租</button>
+          <button type="button" onclick="applyQuickTxPreset('expense', 'Food', appState.primaryCurrency, '', 'Groceries')" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-bold cursor-pointer !min-h-0" data-i18n="preset_food">－ 超市採買</button>
         </div>
 
         <!-- 進度條 -->
@@ -144,27 +143,27 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-stone-700/60 text-xs">
           <div><span class="text-stone-400 block" data-i18n="kpi_target_date">目標達成日</span><span id="cardTargetDate" class="font-semibold text-stone-200 mt-0.5 block font-mono">2027-06-30</span></div>
           <div><span class="text-stone-400 block" data-i18n="kpi_weeks_left">距今剩餘週數</span><span id="weeksLeftText" class="font-semibold text-stone-200 mt-0.5 block font-mono">-- 週</span></div>
-          <div><span class="text-stone-400 block"><span data-i18n="kpi_weekly_need">每週需淨存</span> (<span class="primaryCurrText">AUD</span>)</span><span id="weeklyNeedPrimary" class="font-bold text-amber-400 mt-0.5 block font-mono">$0</span></div>
-          <div><span class="text-stone-400 block" data-i18n="kpi_super_est">Super 退稅預估 (35%)</span><span id="superRefundEst" class="font-semibold text-emerald-400 mt-0.5 block font-mono">$0</span></div>
+          <div><span class="text-stone-400 block"><span data-i18n="kpi_weekly_need">每週需淨存</span> (<span class="primaryCurrText">AUD</span>)</span><span id="weeklyNeedPrimary" class="font-bold text-amber-400 mt-0.5 block font-mono">0</span></div>
+          <div><span class="text-stone-400 block" data-i18n="kpi_super_est">退休金退稅預估 (Super 35%)</span><span id="superRefundEst" class="font-semibold text-emerald-400 mt-0.5 block font-mono">0</span></div>
         </div>
       </div>
 
       <!-- 雙幣資金池卡片 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
-          <span id="primaryPoolTitle" class="text-xs font-bold text-stone-500 uppercase">海外工作資金池 (AUD)</span>
-          <h3 id="primaryBalance" class="text-2xl font-extrabold font-mono text-stone-900 mt-1">$0 AUD</h3>
+          <span id="primaryPoolTitle" class="text-xs font-bold text-stone-500 uppercase">Working Currency Pool (AUD)</span>
+          <h3 id="primaryBalance" class="text-2xl font-extrabold font-mono text-stone-900 mt-1">0 AUD</h3>
           <div class="mt-4 pt-3 border-t border-stone-100 grid grid-cols-2 gap-2 text-xs">
-            <div><span class="text-stone-400" data-i18n="pool_income">累計收入</span><p id="primaryIncome" class="font-bold font-mono text-emerald-700 mt-0.5">+$0</p></div>
-            <div><span class="text-stone-400" data-i18n="pool_expense">累計支出</span><p id="primaryExpense" class="font-bold font-mono text-rose-600 mt-0.5">-$0</p></div>
+            <div><span class="text-stone-400" data-i18n="pool_income">累計收入</span><p id="primaryIncome" class="font-bold font-mono text-emerald-700 mt-0.5">+0</p></div>
+            <div><span class="text-stone-400" data-i18n="pool_expense">累計支出</span><p id="primaryExpense" class="font-bold font-mono text-rose-600 mt-0.5">-0</p></div>
           </div>
         </div>
         <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
-          <span id="homePoolTitle" class="text-xs font-bold text-stone-500 uppercase">母國儲蓄資金池 (TWD)</span>
-          <h3 id="homeBalance" class="text-2xl font-extrabold font-mono text-stone-900 mt-1">TWD 0</h3>
+          <span id="homePoolTitle" class="text-xs font-bold text-stone-500 uppercase">Home Currency Pool (TWD)</span>
+          <h3 id="homeBalance" class="text-2xl font-extrabold font-mono text-stone-900 mt-1">0 TWD</h3>
           <div class="mt-4 pt-3 border-t border-stone-100 grid grid-cols-2 gap-2 text-xs">
-            <div><span class="text-stone-400" data-i18n="pool_income">累計收入</span><p id="homeIncome" class="font-bold font-mono text-emerald-700 mt-0.5">+TWD 0</p></div>
-            <div><span class="text-stone-400" data-i18n="pool_expense">累計支出</span><p id="homeExpense" class="font-bold font-mono text-rose-600 mt-0.5">-TWD 0</p></div>
+            <div><span class="text-stone-400" data-i18n="pool_income">累計收入</span><p id="homeIncome" class="font-bold font-mono text-emerald-700 mt-0.5">+0</p></div>
+            <div><span class="text-stone-400" data-i18n="pool_expense">累計支出</span><p id="homeExpense" class="font-bold font-mono text-rose-600 mt-0.5">-0</p></div>
           </div>
         </div>
       </div>
@@ -174,7 +173,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-stone-100">
           <div>
             <h3 class="text-sm font-bold text-stone-900" data-i18n="chart_title">📊 收支類別圓餅圖分析</h3>
-            <p class="text-xs text-stone-500 mt-0.5" data-i18n="chart_sub">自動依即時匯率換算為母國幣別統計佔比。</p>
+            <p class="text-xs text-stone-500 mt-0.5" data-i18n="chart_sub">自動依即時匯率換算為目標結算幣別統計佔比。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <div class="flex bg-stone-100 p-0.5 rounded-lg border border-stone-200">
@@ -205,7 +204,7 @@
             <span class="text-xs text-stone-400" data-i18n="tx_list_hint">點擊 ✏️ 可修改紀錄</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs bg-stone-50 p-2.5 rounded-xl border border-stone-200">
-            <select id="txFilterType" onchange="onTxFilterTypeChange()" class="p-1.5 border rounded-lg bg-white font-semibold !min-h-0">
+            <select id="txFilterType" onchange="renderTransactions()" class="p-1.5 border rounded-lg bg-white font-semibold !min-h-0">
               <option value="ALL">全部收支 / All</option>
               <option value="expense">支出 / Expense</option>
               <option value="income">收入 / Income</option>
@@ -243,30 +242,53 @@
     <!-- ==================== TAB 2: 動態多階段工時規劃器 ==================== -->
     <div id="content-planner" class="space-y-6 hidden"></div>
 
-    <!-- ==================== TAB 3: 番茄鐘專注推進與週時間軸 ==================== -->
+    <!-- ==================== TAB 3: 番茄鐘專注推進 ==================== -->
     <div id="content-guide" class="space-y-6 hidden"></div>
 
-    <!-- ==================== TAB 4: 重要時程日曆 ==================== -->
+    <!-- ==================== TAB 4: 多時區智慧日曆 ==================== -->
     <div id="content-calendar" class="space-y-6 hidden">
       <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <h2 id="calendarMonthTitle" class="text-base font-extrabold text-stone-800">2026 年 12 月</h2>
+            <h2 id="calendarMonthTitle" class="text-base font-extrabold text-stone-800">2026 / 12</h2>
             <div class="flex items-center border border-stone-200 rounded-lg overflow-hidden ml-2">
               <button type="button" onclick="changeMonth(-1)" class="px-2.5 py-1 text-xs hover:bg-stone-100 text-stone-600 cursor-pointer !min-h-0">◀</button>
               <button type="button" onclick="changeMonth(0)" class="px-2.5 py-1 text-xs font-bold hover:bg-stone-100 text-stone-700 border-x border-stone-200 cursor-pointer !min-h-0" data-i18n="btn_today">今天</button>
               <button type="button" onclick="changeMonth(1)" class="px-2.5 py-1 text-xs hover:bg-stone-100 text-stone-600 cursor-pointer !min-h-0">▶</button>
             </div>
           </div>
+
+          <!-- 全球當前所在時區選擇器 -->
           <div class="flex flex-wrap items-center gap-2">
-            <select id="userCurrentTimeZone" class="bg-stone-50 border border-stone-300 rounded-lg px-2 py-1 text-xs font-bold text-stone-800 !min-h-0" onchange="changeUserTimeZone(this.value)">
-              <option value="Australia/Brisbane">Brisbane (QLD UTC+10)</option>
-              <option value="Australia/Sydney">Sydney / Melbourne (UTC+10/11)</option>
-              <option value="Australia/Darwin">Darwin / Uluru (NT UTC+9.5)</option>
-              <option value="Australia/Adelaide">Adelaide (SA UTC+9.5/10.5)</option>
-              <option value="Australia/Perth">Perth (WA UTC+8)</option>
-              <option value="Asia/Taipei">Taipei / HK (UTC+8)</option>
-            </select>
+            <div class="flex items-center bg-stone-50 border border-stone-300 rounded-lg px-2 py-1 text-xs">
+              <span class="mr-1 text-stone-500 font-bold" data-i18n="lbl_current_tz">📍 當前時區：</span>
+              <select id="userCurrentTimeZone" class="bg-transparent font-bold text-stone-800 focus:outline-none !min-h-0" onchange="changeUserTimeZone(this.value)">
+                <optgroup label="Oceania 大洋洲">
+                  <option value="10">Brisbane / Gold Coast (UTC+10)</option>
+                  <option value="11">Sydney / Melbourne (UTC+11 AEDT)</option>
+                  <option value="9.5">Darwin / Uluru (UTC+9.5)</option>
+                  <option value="10.5">Adelaide (UTC+10.5 ACDT)</option>
+                  <option value="8">Perth (UTC+8)</option>
+                  <option value="13">Auckland / NZ (UTC+13 NZDT)</option>
+                </optgroup>
+                <optgroup label="Asia 亞洲">
+                  <option value="8">Taipei / HK / SG / KL (UTC+8)</option>
+                  <option value="9">Tokyo / Seoul (UTC+9)</option>
+                  <option value="7">Bangkok / Jakarta (UTC+7)</option>
+                </optgroup>
+                <optgroup label="Europe 歐洲">
+                  <option value="0">London / Dublin (UTC+0)</option>
+                  <option value="1">Berlin / Paris / Madrid (UTC+1)</option>
+                  <option value="2">Athens / Helsinki (UTC+2)</option>
+                  <option value="3">Istanbul (UTC+3)</option>
+                </optgroup>
+                <optgroup label="Americas 美洲">
+                  <option value="-5">New York / Toronto (UTC-5)</option>
+                  <option value="-6">Chicago / Mexico City (UTC-6)</option>
+                  <option value="-8">Vancouver / LA (UTC-8)</option>
+                </optgroup>
+              </select>
+            </div>
             <button type="button" onclick="openAddEventModal()" class="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white rounded-lg text-xs font-bold cursor-pointer !min-h-0" data-i18n="btn_add_event">＋ 新增日程</button>
           </div>
         </div>
@@ -282,7 +304,7 @@
         <div class="bg-stone-50 rounded-xl border border-stone-200 p-4">
           <div class="flex items-center justify-between pb-2.5 border-b border-stone-200">
             <div>
-              <span class="text-[10px] font-bold uppercase text-amber-800 block" data-i18n="selected_day_lbl">選定日期行程明細</span>
+              <span class="text-[10px] font-bold uppercase text-amber-800 block" data-i18n="selected_day_lbl">選定日期行程明細（含自動時區換算）</span>
               <h3 id="selectedDayAgendaTitle" class="text-sm font-bold text-stone-900 mt-0.5">--</h3>
             </div>
             <button type="button" onclick="openAddEventForSelectedDate()" class="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white rounded-lg text-xs font-bold cursor-pointer !min-h-0" data-i18n="btn_add_on_day">＋ 此日新增</button>
@@ -297,7 +319,7 @@
       <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-stone-100">
           <div>
-            <h2 class="text-base font-extrabold text-stone-900" data-i18n="gear_title">🎒 澳打行前與生活裝備清單</h2>
+            <h2 class="text-base font-extrabold text-stone-900" data-i18n="gear_title">🎒 行前與生活裝備清單</h2>
             <p class="text-xs text-stone-500 mt-0.5" data-i18n="gear_sub">可自訂分類、打勾追蹤打包進度，並一鍵重置勾選。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -311,20 +333,21 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 6: 城鎮探索與踩點地圖 ==================== -->
+    <!-- ==================== TAB 6: 城鎮探索與「住處周邊一鍵搜尋」地圖 ==================== -->
     <div id="content-map" class="space-y-4 hidden">
       <div id="towns-directory-view" class="space-y-4">
         <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
-            <h2 class="text-base font-extrabold text-stone-900" data-i18n="map_title">🗺️ 澳洲城鎮探索與踩點地圖</h2>
-            <p class="text-xs text-stone-500 mt-0.5" data-i18n="map_sub">點進任一城市或小鎮，可直接點擊地圖新增地標、記錄踩點心得與評價。</p>
+            <h2 class="text-base font-extrabold text-stone-900" data-i18n="map_title">🗺️ 城鎮生活圈與「住處周邊機能」探索地圖</h2>
+            <p class="text-xs text-stone-500 mt-0.5" data-i18n="map_sub">進入城市後可標記「🏠 我的住處」，一鍵搜尋最近範圍的 Woolworths、Coles、ALDI、銀行或自訂地點！</p>
           </div>
-          <button type="button" onclick="openAddCustomTownModal()" class="px-3.5 py-2 bg-amber-800 hover:bg-amber-900 text-white rounded-xl text-xs font-bold cursor-pointer !min-h-0" data-i18n="btn_add_town">＋ 新增城鎮地圖</button>
+          <button type="button" onclick="openAddCustomTownModal()" class="px-3.5 py-2 bg-amber-800 hover:bg-amber-900 text-white rounded-xl text-xs font-bold cursor-pointer !min-h-0" data-i18n="btn_add_town">＋ 新增城市/城鎮</button>
         </div>
         <div id="towns-grid-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </div>
 
       <div id="town-map-detail-view" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- 頂部導航與住處狀態列 -->
         <div class="px-4 py-3 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <button type="button" onclick="backToTownsDirectory()" class="px-2.5 py-1 bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 rounded-lg text-xs font-bold cursor-pointer !min-h-0">← 返回列表</button>
@@ -333,12 +356,49 @@
               <p id="active-town-progress" class="text-[11px] text-emerald-700 font-bold">0 / 0</p>
             </div>
           </div>
-          <span class="text-[11px] text-amber-800 font-semibold">💡 點擊地圖任意空白處可直接新增地標</span>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="home-base-status-badge" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 font-bold">🏠 尚未設定住處（點擊地圖即可設為住處）</span>
+          </div>
         </div>
-        <div class="flex flex-col-reverse md:flex-row h-[640px] md:h-[540px]">
-          <aside class="w-full md:w-[380px] h-[50%] md:h-full bg-white border-t md:border-t-0 md:border-r border-stone-200 p-4 overflow-y-auto" id="map-detail-panel"></aside>
-          <div class="flex-1 h-[50%] md:h-full relative">
+
+        <!-- 主分割區：左側住處周邊一鍵搜尋 + 地標清單 / 右側互動地圖 -->
+        <div class="flex flex-col-reverse md:flex-row h-[720px] md:h-[600px]">
+          <aside class="w-full md:w-[410px] h-[54%] md:h-full bg-white border-t md:border-t-0 md:border-r border-stone-200 flex flex-col overflow-hidden">
+            <!-- 🏠 住處周邊一鍵搜尋面板 -->
+            <div class="p-3 bg-amber-50/80 border-b border-amber-200 space-y-2 shrink-0 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-amber-950">🔍 以住處為中心一鍵找周邊（方圓 4km）</span>
+                <button type="button" onclick="clearNearbySearchMarkers()" class="text-[10px] text-stone-500 hover:text-stone-800 underline cursor-pointer !min-h-0">清除搜尋結果</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="searchNearbyFromBase('Woolworths', '🛒')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px] cursor-pointer !min-h-0">🛒 Woolworths</button>
+                <button type="button" onclick="searchNearbyFromBase('Coles', '🛍️')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer !min-h-0">🛍️ Coles</button>
+                <button type="button" onclick="searchNearbyFromBase('ALDI', '🏪')" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold text-[11px] cursor-pointer !min-h-0">🏪 ALDI</button>
+                <button type="button" onclick="searchNearbyFromBase('bank', '🏦')" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-white font-bold text-[11px] cursor-pointer !min-h-0">🏦 銀行 Bank</button>
+                <button type="button" onclick="searchNearbyFromBase('pharmacy', '💊')" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[11px] cursor-pointer !min-h-0">💊 藥局</button>
+                <button type="button" onclick="searchNearbyFromBase('station', '🚆')" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-[11px] cursor-pointer !min-h-0">🚆 車站</button>
+              </div>
+              <div class="flex gap-1.5">
+                <input type="text" id="custom-nearby-query" placeholder="輸入自訂目標（如：Kmart, Gym, Asian grocery, Cafe）..." class="flex-1 px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-xs focus:outline-none !min-h-0" onkeydown="if(event.key==='Enter'){event.preventDefault(); searchCustomNearbyFromBase();}">
+                <button type="button" onclick="searchCustomNearbyFromBase()" class="px-3 py-1 bg-amber-800 hover:bg-amber-900 text-white font-bold rounded-lg text-xs cursor-pointer !min-h-0">搜尋</button>
+              </div>
+              <div id="nearby-search-results-box" class="hidden max-h-40 overflow-y-auto space-y-1 pt-1 border-t border-amber-200/80"></div>
+            </div>
+
+            <!-- 已釘選地標列表 -->
+            <div class="p-3.5 overflow-y-auto flex-1" id="map-detail-panel"></div>
+          </aside>
+
+          <div class="flex-1 h-[46%] md:h-full relative">
             <div id="brisbaneLeafletMap" class="w-full h-full z-10"></div>
+            <!-- 搜尋地址定位住處小工具 -->
+            <div class="absolute top-3 right-3 left-3 sm:left-auto z-20 bg-white/95 backdrop-blur-sm border border-stone-200 rounded-xl p-2 shadow-md sm:w-[290px] text-xs">
+              <div class="flex gap-1.5">
+                <input type="text" id="geocode-address-input" placeholder="輸入住處地址或店名定位..." class="flex-1 px-2 py-1 bg-stone-50 border border-stone-300 rounded-lg text-xs focus:outline-none !min-h-0" onkeydown="if(event.key==='Enter'){event.preventDefault(); geocodeAndPinLocation();}">
+                <button type="button" onclick="geocodeAndPinLocation()" class="px-2.5 py-1 bg-stone-900 text-white font-bold rounded-lg text-xs cursor-pointer !min-h-0">定位</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -348,51 +408,69 @@
   <!-- 全域提示 Toast -->
   <div id="global-toast-msg" class="fixed bottom-5 right-5 bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">Saved</div>
 
-  <!-- MODAL: 個人化看板設定 (含可選 Firebase 雲端同步金鑰設定) -->
+  <!-- MODAL: 個人化看板與雙幣設定（支援任意工作幣別與母國幣別） -->
   <div id="settingsModal" class="modal-sheet fixed inset-0 bg-stone-900/60 z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 overflow-y-auto">
       <div class="flex justify-between items-center pb-2 border-b border-stone-100">
-        <h3 class="text-base font-extrabold text-stone-900">⚙️ 看板與幣別設定 / Settings</h3>
+        <h3 class="text-base font-extrabold text-stone-900">⚙️ 全球雙幣與目標設定 / Global Settings</h3>
         <button type="button" onclick="closeModal('settingsModal')" class="text-stone-400 hover:text-stone-700 font-bold cursor-pointer !min-h-0">✕</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">看板主標題 / Title</label>
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-stone-700 mb-1">看板主標題 / Dashboard Title</label>
           <input type="text" id="settingMainTitle" class="w-full p-2 border rounded-lg">
         </div>
         <div>
-          <label class="block font-bold text-stone-700 mb-1">儲蓄目標金額 (母國幣別)</label>
-          <input type="number" id="settingTargetHome" step="1000" class="w-full p-2 border rounded-lg font-mono font-bold">
-        </div>
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">海外主要幣別 (Primary)</label>
+          <label class="block font-bold text-stone-700 mb-1">海外工作幣別 / Working Currency</label>
           <select id="settingPrimaryCurrency" class="w-full p-2 border rounded-lg font-bold">
-            <option value="AUD">AUD (澳幣)</option>
-            <option value="NZD">NZD (紐幣)</option>
-            <option value="CAD">CAD (加幣)</option>
-            <option value="EUR">EUR (歐元)</option>
-            <option value="GBP">GBP (英鎊)</option>
-            <option value="JPY">JPY (日圓)</option>
-            <option value="USD">USD (美元)</option>
+            <option value="AUD">AUD - Australian Dollar (澳幣)</option>
+            <option value="NZD">NZD - New Zealand Dollar (紐幣)</option>
+            <option value="CAD">CAD - Canadian Dollar (加幣)</option>
+            <option value="EUR">EUR - Euro (歐元)</option>
+            <option value="GBP">GBP - British Pound (英鎊)</option>
+            <option value="JPY">JPY - Japanese Yen (日圓)</option>
+            <option value="KRW">KRW - South Korean Won (韓元)</option>
+            <option value="USD">USD - US Dollar (美元)</option>
+            <option value="SGD">SGD - Singapore Dollar (新幣)</option>
           </select>
         </div>
         <div>
-          <label class="block font-bold text-stone-700 mb-1">母國儲蓄幣別 (Home)</label>
+          <label class="block font-bold text-stone-700 mb-1">目標結算幣別 / Home Currency</label>
           <select id="settingHomeCurrency" class="w-full p-2 border rounded-lg font-bold">
-            <option value="TWD">TWD (新台幣)</option>
-            <option value="HKD">HKD (港幣)</option>
-            <option value="MYR">MYR (馬幣)</option>
-            <option value="CNY">CNY (人民幣)</option>
-            <option value="USD">USD (美元)</option>
+            <option value="TWD">TWD - New Taiwan Dollar (新台幣)</option>
+            <option value="HKD">HKD - Hong Kong Dollar (港幣)</option>
+            <option value="MYR">MYR - Malaysian Ringgit (馬來西亞令吉)</option>
+            <option value="SGD">SGD - Singapore Dollar (新加坡幣)</option>
+            <option value="CNY">CNY - Chinese Yuan (人民幣)</option>
+            <option value="USD">USD - US Dollar (美元)</option>
+            <option value="EUR">EUR - Euro (歐元)</option>
+            <option value="JPY">JPY - Japanese Yen (日圓)</option>
+            <option value="AUD">AUD - Australian Dollar (澳幣)</option>
           </select>
         </div>
-        <div class="sm:col-span-2">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">儲蓄目標金額 (以目標結算幣別計)</label>
+          <input type="number" id="settingTargetHome" step="100" class="w-full p-2 border rounded-lg font-mono font-bold">
+        </div>
+        <div>
           <label class="block font-bold text-stone-700 mb-1">目標達成日期 / Target Date</label>
           <input type="date" id="settingTargetDate" class="w-full p-2 border rounded-lg font-mono">
         </div>
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-stone-700 mb-1">母國/第二對照時區 / Reference Home Timezone</label>
+          <select id="settingHomeTzOffset" class="w-full p-2 border rounded-lg font-bold">
+            <option value="8">UTC+8 (Taipei / Hong Kong / Singapore / KL)</option>
+            <option value="9">UTC+9 (Tokyo / Seoul)</option>
+            <option value="7">UTC+7 (Bangkok / Ho Chi Minh)</option>
+            <option value="0">UTC+0 (London / Dublin)</option>
+            <option value="1">UTC+1 (Berlin / Paris / Madrid)</option>
+            <option value="-5">UTC-5 (New York / Toronto)</option>
+            <option value="-8">UTC-8 (Los Angeles / Vancouver)</option>
+          </select>
+        </div>
       </div>
       <div class="pt-3 flex justify-between items-center border-t border-stone-100">
-        <button type="button" onclick="resetToDemoTemplate()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold cursor-pointer !min-h-0">🔄 恢復初始範本資料</button>
+        <button type="button" onclick="resetToDemoTemplate()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold cursor-pointer !min-h-0">🔄 恢復初始示範資料</button>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('settingsModal')" class="px-3 py-1.5 bg-stone-100 rounded-lg text-xs font-bold cursor-pointer !min-h-0">取消</button>
           <button type="button" onclick="saveCustomSettings()" class="px-4 py-1.5 bg-amber-800 text-white rounded-lg text-xs font-bold cursor-pointer !min-h-0">儲存設定</button>
@@ -437,7 +515,7 @@
         </div>
         <div>
           <label class="block font-bold mb-1">備註說明 / Note</label>
-          <input type="text" id="txNote" required placeholder="e.g., Weekly Pay, Woolworths Groceries..." class="w-full p-2 border rounded-lg">
+          <input type="text" id="txNote" required placeholder="e.g., Weekly Pay, Groceries..." class="w-full p-2 border rounded-lg">
         </div>
         <div id="txSuperOption" class="p-2.5 bg-amber-50 rounded-lg border border-amber-200 hidden">
           <label class="flex items-center gap-2 cursor-pointer">
@@ -472,41 +550,75 @@
     </div>
   </div>
 
-  <!-- MODAL: 新增日曆事項 -->
+  <!-- MODAL: 新增/編輯多時區日曆事項 -->
   <div id="eventModal" class="modal-sheet fixed inset-0 bg-stone-900/60 z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl overflow-y-auto">
       <div class="flex justify-between items-center pb-2 border-b border-stone-100 mb-3">
-        <h3 id="eventModalTitle" class="text-base font-extrabold text-stone-900">日程待辦</h3>
+        <h3 id="eventModalTitle" class="text-base font-extrabold text-stone-900">📅 多時區日程待辦</h3>
         <button type="button" onclick="closeModal('eventModal')" class="text-stone-400 font-bold cursor-pointer !min-h-0">✕</button>
       </div>
       <form onsubmit="handleSaveEvent(event)" class="space-y-3 text-xs">
         <input type="hidden" id="eventId">
         <div>
-          <label class="block font-bold mb-1">事項名稱 / Title</label>
-          <input type="text" id="eventTitle" required placeholder="e.g., TFN Application, Farm Start Date..." class="w-full p-2 border rounded-lg">
+          <label class="block font-bold mb-1">事項名稱 / Event Title</label>
+          <input type="text" id="eventTitle" required placeholder="e.g., Online Interview, Flight, Visa Check..." class="w-full p-2 border rounded-lg">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold mb-1">日期 / Date</label>
+            <label class="block font-bold mb-1">開始日期 / Start Date</label>
             <input type="date" id="eventDate" required class="w-full p-2 border rounded-lg font-mono">
           </div>
           <div>
-            <label class="block font-bold mb-1">時間 / Time (選填)</label>
-            <input type="time" id="eventStartTime" class="w-full p-2 border rounded-lg font-mono">
+            <label class="block font-bold mb-1">結束日期 / End Date (選填)</label>
+            <input type="date" id="eventEndDate" class="w-full p-2 border rounded-lg font-mono">
           </div>
         </div>
-        <div>
-          <label class="block font-bold mb-1">狀態 / Status</label>
-          <select id="eventStatus" class="w-full p-2 border rounded-lg font-bold">
-            <option value="pending">待辦 / Pending</option>
-            <option value="completed">✅ 已完成 / Completed</option>
-            <option value="cancelled">❌ 已取消 / Cancelled</option>
-          </select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">時間 / Time (選填)</label>
+            <input type="time" id="eventStartTime" class="w-full p-2 border rounded-lg font-mono" oninput="updateEventTzPreview()">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">此時間的基準時區 / Base TZ</label>
+            <select id="eventBaseTzOffset" class="w-full p-2 border rounded-lg font-bold" onchange="updateEventTzPreview()">
+              <option value="LOCAL">📍 以我當前所在時區為準</option>
+              <option value="HOME">🏠 以設定的母國時區為準</option>
+              <option value="-11">UTC-11</option><option value="-10">UTC-10 (Hawaii)</option>
+              <option value="-8">UTC-8 (LA / Vancouver)</option><option value="-7">UTC-7 (Denver)</option>
+              <option value="-6">UTC-6 (Chicago)</option><option value="-5">UTC-5 (New York / Toronto)</option>
+              <option value="-3">UTC-3 (São Paulo)</option><option value="0">UTC+0 (London / Dublin)</option>
+              <option value="1">UTC+1 (Berlin / Paris / Madrid)</option><option value="2">UTC+2 (Athens / Cairo)</option>
+              <option value="3">UTC+3 (Istanbul / Dubai-1)</option><option value="4">UTC+4 (Dubai)</option>
+              <option value="5.5">UTC+5.5 (India)</option><option value="7">UTC+7 (Bangkok / Jakarta)</option>
+              <option value="8">UTC+8 (Taipei / HK / SG / Perth)</option><option value="9">UTC+9 (Tokyo / Seoul)</option>
+              <option value="9.5">UTC+9.5 (Darwin / Adelaide)</option><option value="10">UTC+10 (Brisbane / Gold Coast)</option>
+              <option value="10.5">UTC+10.5 (Adelaide Summer)</option><option value="11">UTC+11 (Sydney / Melbourne)</option>
+              <option value="12">UTC+12 (Auckland Winter)</option><option value="13">UTC+13 (Auckland Summer)</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label class="block font-bold mb-1">備註 / Description</label>
-          <input type="text" id="eventDesc" placeholder="相關細節..." class="w-full p-2 border rounded-lg">
+
+        <!-- 即時雙時區換算預覽 -->
+        <div id="eventTzPreviewBox" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-[11px]">
+          <span class="font-bold text-amber-950">🌐 自動時區換算預覽：</span>
+          <span id="eventTzPreviewText" class="font-mono font-extrabold text-stone-900">--</span>
         </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">狀態 / Status</label>
+            <select id="eventStatus" class="w-full p-2 border rounded-lg font-bold">
+              <option value="pending">待辦 / Pending</option>
+              <option value="completed">✅ 已完成 / Completed</option>
+              <option value="cancelled">❌ 已取消 / Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">備註 / Note</label>
+            <input type="text" id="eventDesc" placeholder="Zoom 連結或備忘..." class="w-full p-2 border rounded-lg">
+          </div>
+        </div>
+
         <div class="pt-2 flex justify-between items-center">
           <button type="button" id="eventDeleteBtn" onclick="deleteCurrentEvent()" class="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg font-bold hidden cursor-pointer !min-h-0">刪除</button>
           <div class="flex gap-2 ml-auto">
@@ -559,17 +671,16 @@
 
   <!-- 核心應用程式邏輯 -->
   <script>
-    var STORAGE_KEY = "whv_pro_template_v1";
+    var STORAGE_KEY = "whv_global_planner_v2";
 
-    // 多語系字典 (ZH-TW / EN)
     var I18N = {
       zh: {
         tab_finance: "💰 雙幣財務",
         tab_planner: "🧮 工時規劃",
-        tab_focus: "🍅 專注時間軸",
-        tab_calendar: "📅 時程日曆",
+        tab_focus: "🍅 專注推進",
+        tab_calendar: "📅 多時區日曆",
         tab_gear: "🎒 裝備清單",
-        tab_map: "🗺️ 踩點地圖",
+        tab_map: "🗺️ 住處周邊地圖",
         btn_manage_cat: "🏷️ 管理類別",
         btn_add_income: "＋ 記收入",
         btn_add_expense: "－ 記支出",
@@ -581,11 +692,11 @@
         kpi_target_date: "目標達成日",
         kpi_weeks_left: "距今剩餘週數",
         kpi_weekly_need: "每週需淨存",
-        kpi_super_est: "Super 退稅預估 (35%)",
+        kpi_super_est: "退休金退稅預估 (Super 35%)",
         pool_income: "累計收入",
         pool_expense: "累計支出",
         chart_title: "📊 收支類別圓餅圖分析",
-        chart_sub: "自動依即時匯率換算為母國幣別統計佔比。",
+        chart_sub: "自動依即時匯率換算為目標結算幣別統計佔比。",
         period_week: "本週",
         period_month: "本月",
         period_all: "全部",
@@ -596,24 +707,25 @@
         tx_list_hint: "點擊 ✏️ 可修改紀錄",
         btn_clear_filter: "清除篩選",
         btn_today: "今天",
+        lbl_current_tz: "📍 當前時區：",
         btn_add_event: "＋ 新增日程",
-        selected_day_lbl: "選定日期行程明細",
+        selected_day_lbl: "選定日期行程明細（含自動時區換算）",
         btn_add_on_day: "＋ 此日新增",
-        gear_title: "🎒 澳打行前與生活裝備清單",
+        gear_title: "🎒 行前與生活裝備清單",
         gear_sub: "可自訂分類、打勾追蹤打包進度，並一鍵重置勾選。",
         btn_reset_checks: "🔄 重置勾選",
         btn_add_gear: "＋ 新增物品",
-        map_title: "🗺️ 澳洲城鎮探索與踩點地圖",
-        map_sub: "點進任一城市或小鎮，可直接點擊地圖新增地標、記錄踩點心得與評價。",
-        btn_add_town: "＋ 新增城鎮地圖"
+        map_title: "🗺️ 城鎮生活圈與「住處周邊機能」探索地圖",
+        map_sub: "進入城市後可標記「🏠 我的住處」，一鍵搜尋最近範圍的 Woolworths、Coles、ALDI、銀行或自訂地點！",
+        btn_add_town: "＋ 新增城市/城鎮"
       },
       en: {
         tab_finance: "💰 Dual-Currency",
         tab_planner: "🧮 Shift Planner",
-        tab_focus: "🍅 Focus Timeline",
-        tab_calendar: "📅 Calendar",
+        tab_focus: "🍅 Focus Timer",
+        tab_calendar: "📅 Global Calendar",
         tab_gear: "🎒 Gear Checklist",
-        tab_map: "🗺️ Town Map",
+        tab_map: "🗺️ Base & Nearby Map",
         btn_manage_cat: "🏷️ Categories",
         btn_add_income: "＋ Income",
         btn_add_expense: "－ Expense",
@@ -640,16 +752,17 @@
         tx_list_hint: "Click ✏️ to edit entry",
         btn_clear_filter: "Reset Filters",
         btn_today: "Today",
+        lbl_current_tz: "📍 Local TZ:",
         btn_add_event: "＋ Add Event",
-        selected_day_lbl: "Selected Day Agenda",
+        selected_day_lbl: "Selected Day Agenda (Auto Timezone Sync)",
         btn_add_on_day: "＋ Add Here",
-        gear_title: "🎒 WHV Packing & Living Gear Checklist",
+        gear_title: "🎒 Packing & Living Gear Checklist",
         gear_sub: "Track your packing progress by category and reset anytime.",
         btn_reset_checks: "🔄 Uncheck All",
         btn_add_gear: "＋ Add Item",
-        map_title: "🗺️ Australia Town Check-in Map",
-        map_sub: "Select a town or click anywhere on the map to pin shops, cafes & notes.",
-        btn_add_town: "＋ Add Town"
+        map_title: "🗺️ Home Base & Nearby Supermarkets/Banks Map",
+        map_sub: "Pin your Home Base on the map, then find the nearest Woolworths, Coles, ALDI, Banks & more in 1 click!",
+        btn_add_town: "＋ Add City/Town"
       }
     };
 
@@ -658,63 +771,54 @@
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
 
-    // 通用預設示範範本（無任何個人隱私資料）
     function createDefaultTemplateState() {
       var today = getTodayStr(0);
       var futureDate = getTodayStr(240);
       return {
         lang: "zh",
-        mainTitle: "WHV 澳打雙幣理財與工時規劃器",
-        subTitle: "Dual-Currency Savings • Shift Planner • Focus & Travel Tracker",
+        mainTitle: "WHV 全球打工度假雙幣理財與生活規劃器",
+        subTitle: "Multi-Currency Savings • Shift Simulator • Global Timezone & Base Map",
         avatarImage: "",
         primaryCurrency: "AUD",
         homeCurrency: "TWD",
-        userTimeZone: "Australia/Brisbane",
+        currentTzOffset: 10,
+        homeTzOffset: 8,
         targetHome: 400000,
         targetEndDate: futureDate,
         fxRate: 22.0,
         expenseCategories: ["Rent 房租水電", "Food 飲食採買", "Transport 交通機票", "Leisure 休閒娛樂", "Setup 前期規費", "Other 其他雜項"],
         incomeCategories: ["Salary 主業薪資", "Side Job 兼職副業", "Tax/Super 退稅收入", "Other 其他收入"],
         transactions: [
-          { id: "demo_tx_1", type: "income", currency: "AUD", date: getTodayStr(-2), amount: 980, category: "Salary 主業薪資", note: "Hospitality / Farm Weekly Pay (Demo)", includeSuper: true },
+          { id: "demo_tx_1", type: "income", currency: "AUD", date: getTodayStr(-2), amount: 980, category: "Salary 主業薪資", note: "Weekly Shift Pay (Demo)", includeSuper: true },
           { id: "demo_tx_2", type: "expense", currency: "AUD", date: getTodayStr(-1), amount: 240, category: "Rent 房租水電", note: "Sharehouse Weekly Rent (Demo)", includeSuper: false },
           { id: "demo_tx_3", type: "expense", currency: "AUD", date: today, amount: 65, category: "Food 飲食採買", note: "Woolworths / Coles Groceries (Demo)", includeSuper: false }
         ],
         events: [
-          { id: "demo_ev_1", title: "申請 TFN 稅號 & 開通澳洲銀行帳戶", status: "completed", date: today, time: "10:00", desc: "入境後第一週必辦行政事項" },
-          { id: "demo_ev_2", title: "集簽 88 天里程碑檢查 / 88-Day Visa Check", status: "pending", date: getTodayStr(7), time: "14:00", desc: "確認 Payslip 與工時紀錄完整" }
+          { id: "demo_ev_1", title: "申請稅號 (TFN/IRD/SIN) & 開通當地銀行", status: "completed", date: today, endDate: "", time: "10:00", baseTz: "LOCAL", desc: "入境第一週必辦行政事項" },
+          { id: "demo_ev_2", title: "跨時區線上視訊面談 / Online Interview", status: "pending", date: getTodayStr(3), endDate: "", time: "15:00", baseTz: "HOME", desc: "系統會自動換算當地與母國時間" }
         ],
         gearCategories: ["證件與金融", "青旅與防盜", "工作與戶外", "電子與日常"],
         gear: [
           { id: "g_1", label: "護照正本 / 簽證信 / 國際駕照", sublines: ["建議備份電子檔於雲端"], category: "證件與金融", checked: true },
-          { id: "g_2", label: "多幣別金融卡 (Wise / Revolut) & 少量澳幣現鈔", sublines: ["剛落地前幾天應急使用"], category: "證件與金融", checked: false },
+          { id: "g_2", label: "多幣別金融卡 (Wise / Revolut) & 少量現鈔", sublines: ["落地前幾天應急使用"], category: "證件與金融", checked: false },
           { id: "g_3", label: "無鑰匙密碼鎖 × 2", sublines: ["鎖青旅置物櫃與行李箱"], category: "青旅與防盜", checked: false },
-          { id: "g_4", label: "鋼頭鞋 / 防滑工作鞋 & 厚底黑襪", sublines: ["農場、肉廠或餐飲工作必備"], category: "工作與戶外", checked: false },
-          { id: "g_5", label: "澳規八字型萬國轉接頭 & 延長線", sublines: ["澳洲電壓為 230V/50Hz"], category: "電子與日常", checked: false }
+          { id: "g_4", label: "防滑工作鞋 / 鋼頭鞋 & 厚底襪", sublines: ["農場、工廠或餐飲工作必備"], category: "工作與戶外", checked: false },
+          { id: "g_5", label: "萬國轉接頭 & 延長線", sublines: ["確認當地電壓與插頭規格"], category: "電子與日常", checked: false }
         ],
         phase1Contract: { startDate: today, endDate: getTodayStr(90), weeklyPay: 350, personalSpend: 40, extraWeekly: 200 },
         workStages: [
-          { id: "st_1", name: "Casual Hospitality / Retail (彈性排班工作)", startDate: getTodayStr(91), endDate: futureDate, hourlyRate: 29.5, minHours: 25, maxHours: 38, weeklyLivingCost: 340 }
+          { id: "st_1", name: "Casual Shift Work (彈性時薪工作)", startDate: getTodayStr(91), endDate: futureDate, hourlyRate: 29.5, minHours: 25, maxHours: 38, weeklyLivingCost: 340 }
         ],
         focusCategories: [
-          { id: "fc_work", name: "💼 正職 / 打工時數", short: "工作", color: "#ea580c" },
-          { id: "fc_side", name: "💻 線上接案 / 副業", short: "副業", color: "#0284c7" },
-          { id: "fc_lang", name: "🗣️ 英語 / 外語進修", short: "語言", color: "#059669" },
-          { id: "fc_admin", name: "📋 簽證 / 退稅行政", short: "行政", color: "#7c3aed" },
-          { id: "fc_life", name: "🏃‍♀️ 運動與生活探索", short: "生活", color: "#d97706" }
+          { id: "fc_work", name: "💼 正職 / 打工時數", color: "#ea580c" },
+          { id: "fc_side", name: "💻 線上接案 / 副業", color: "#0284c7" },
+          { id: "fc_lang", name: "🗣️ 語言進修", color: "#059669" },
+          { id: "fc_admin", name: "📋 簽證 / 退稅行政", color: "#7c3aed" }
         ],
         focusLogs: [],
-        weeklySchedule: {
-          masterBlocks: [
-            { id: "blk_1", day: 1, start: "09:00", end: "15:00", catId: "fc_work", label: "工作", locked: true },
-            { id: "blk_2", day: 3, start: "09:00", end: "15:00", catId: "fc_work", label: "工作", locked: true },
-            { id: "blk_3", day: 5, start: "09:00", end: "15:00", catId: "fc_work", label: "工作", locked: true },
-            { id: "blk_4", day: 2, start: "10:00", end: "12:00", catId: "fc_side", label: "副業", locked: false },
-            { id: "blk_5", day: 4, start: "10:00", end: "12:00", catId: "fc_lang", label: "語言", locked: false }
-          ]
-        },
         customTowns: [],
         customPlacesByTown: {},
+        homeBaseByTown: {},
         mapSavedData: {}
       };
     }
@@ -728,16 +832,15 @@
     var currentManageCatTab = "expense";
     var pieChartInstance = null;
 
-    // 預設精選澳洲三大熱門落腳城市地圖（完全通用，無個人小鎮資料）
     var DEFAULT_TOWNS = [
       {
         id: "brisbane-qld",
         name: "布里斯本 Brisbane (QLD)",
         lat: -27.4698, lng: 153.0251, zoom: 14,
-        description: "昆士蘭首府，氣候溫暖、華人與亞洲超市資源豐富，是許多背包客落地第一站。",
+        description: "昆士蘭首府，氣候溫暖、亞洲超市與工作機會豐富。點擊地圖可設定你的住處並搜尋周邊超市與銀行！",
         places: [
-          { id: "bne_1", name: "Queen Street Mall 皇后街商圈", categoryLabel: "購物 / 銀行開戶", color: "#0ea5e9", iconText: "🛍️", lat: -27.4695, lng: 153.0254, address: "Queen St, Brisbane City QLD 4000", features: "各大銀行總行（CBA / NAB / ANZ）、電信門市與購物中心集中地。" },
-          { id: "bne_2", name: "Sunnybank Plaza 亞洲生活圈", categoryLabel: "亞超 / 華人餐飲", color: "#f59e0b", iconText: "🍜", lat: -27.5712, lng: 153.0615, address: "Mains Rd & McCullough St, Sunnybank QLD", features: "布里斯本最大亞洲超市與平價美食聚集地，採買亞洲食材最方便。" }
+          { id: "bne_1", name: "Queen Street Mall 皇后街商圈", categoryLabel: "購物 / 銀行開戶", color: "#0ea5e9", iconText: "🛍️", lat: -27.4695, lng: 153.0254, address: "Queen St, Brisbane City QLD 4000", features: "各大銀行總行（CBA / NAB / ANZ）、電信門市集中地。" },
+          { id: "bne_2", name: "Sunnybank Plaza 亞洲生活圈", categoryLabel: "亞超 / 華人餐飲", color: "#f59e0b", iconText: "🍜", lat: -27.5712, lng: 153.0615, address: "Mains Rd & McCullough St, Sunnybank QLD", features: "布里斯本最大亞洲超市與平價美食聚集地。" }
         ]
       },
       {
@@ -746,8 +849,7 @@
         lat: -37.8136, lng: 144.9631, zoom: 14,
         description: "維多利亞州文化與咖啡之都，Free Tram Zone 市中心免費電車區交通極便利。",
         places: [
-          { id: "mel_1", name: "Queen Victoria Market 維多利亞女王市場", categoryLabel: "生鮮市集 / 省錢採買", color: "#0ea5e9", iconText: "🛒", lat: -37.8076, lng: 144.9568, address: "Queen St, Melbourne VIC 3000", features: "週日收攤前蔬果與肉品大特價，背包客省錢採買首選。" },
-          { id: "mel_2", name: "State Library Victoria 維州州立圖書館", categoryLabel: "免費 Wi-Fi / 改履歷", color: "#8b5cf6", iconText: "📚", lat: -37.8098, lng: 144.9652, address: "328 Swanston St, Melbourne VIC 3000", features: "免費高速網路、插座充足，適合投履歷與遠端工作。" }
+          { id: "mel_1", name: "Queen Victoria Market 維多利亞女王市場", categoryLabel: "生鮮市集 / 省錢採買", color: "#0ea5e9", iconText: "🛒", lat: -37.8076, lng: 144.9568, address: "Queen St, Melbourne VIC 3000", features: "週日收攤前蔬果與肉品大特價，省錢採買首選。" }
         ]
       },
       {
@@ -756,7 +858,7 @@
         lat: -33.8688, lng: 151.2093, zoom: 14,
         description: "澳洲最大城市，餐飲服務業與活動臨時工機會多，時薪水準高。",
         places: [
-          { id: "syd_1", name: "Sydney Fish Market 雪梨魚市場", categoryLabel: "海鮮美食 / 景點", color: "#f43f5e", iconText: "🦞", lat: -33.8728, lng: 151.1927, address: "Corner Pyrmont Bridge Rd & Bank St, NSW", features: "南半球最大海鮮市場，體驗現撈生蠔與炸魚薯條。" }
+          { id: "syd_1", name: "Town Hall & QVB 核心樞紐", categoryLabel: "交通 / 購物 / 銀行", color: "#8b5cf6", iconText: "🚆", lat: -33.8732, lng: 151.2069, address: "George St, Sydney NSW 2000", features: "火車轉乘核心與各大銀行旗艦分行。" }
         ]
       }
     ];
@@ -766,7 +868,7 @@
       if (!el) return;
       el.textContent = msg;
       el.classList.remove("opacity-0");
-      setTimeout(function() { el.classList.add("opacity-0"); }, 2200);
+      setTimeout(function() { el.classList.add("opacity-0"); }, 2400);
     }
 
     function saveState() {
@@ -805,19 +907,26 @@
       if (tabId === "map") renderTownsDirectory();
     };
 
-    // --- 匯率 API ---
     window.fetchLiveFxRate = function(notify) {
       var p = appState.primaryCurrency || "AUD";
       var h = appState.homeCurrency || "TWD";
+      if (p === h) {
+        appState.fxRate = 1.0;
+        document.getElementById("fxRateInput").value = 1.0;
+        saveState();
+        renderAll();
+        return;
+      }
       fetch("https://open.er-api.com/v6/latest/" + p)
         .then(function(r) { return r.json(); })
         .then(function(data) {
           if (data && data.rates && data.rates[h]) {
-            appState.fxRate = parseFloat(data.rates[h].toFixed(2));
+            var decimals = data.rates[h] < 5 ? 4 : 2;
+            appState.fxRate = parseFloat(data.rates[h].toFixed(decimals));
             document.getElementById("fxRateInput").value = appState.fxRate;
             saveState();
             renderAll();
-            if (notify) showToast("✅ Updated FX: 1 " + p + " = " + appState.fxRate + " " + h);
+            if (notify) showToast("✅ Live FX: 1 " + p + " = " + appState.fxRate + " " + h);
           }
         }).catch(function() {
           if (notify) showToast("⚠️ Offline: please enter FX rate manually");
@@ -829,7 +938,6 @@
       if (r > 0) { appState.fxRate = r; saveState(); renderAll(); }
     };
 
-    // --- 雙幣財務渲染 ---
     function renderPiggyBank(pct) {
       var box = document.getElementById("piggy-bank-visual");
       if (!box) return;
@@ -882,28 +990,29 @@
       var weeksLeft = Math.max(1, Math.ceil((endDt - nowDt) / (7 * 86400000)));
       var weeklyNeed = gapHome > 0 ? Math.ceil((gapHome / fx) / weeksLeft) : 0;
 
-      document.getElementById("fxBaseLabel").textContent = pCurr + " 1=";
-      document.getElementById("targetBadgeText").textContent = "Goal: " + hCurr + " " + targetHome.toLocaleString() + " (≈ $" + Math.round(targetHome / fx).toLocaleString() + " " + pCurr + ")";
-      document.getElementById("totalSavingsHome").textContent = hCurr + " " + totalHome.toLocaleString();
-      document.getElementById("totalSavingsPrimary").textContent = "≈ $" + Math.round(totalHome / fx).toLocaleString() + " " + pCurr;
-      document.getElementById("remainingGapText").textContent = gapHome > 0 ? ("Gap: " + hCurr + " " + gapHome.toLocaleString()) : "🎉 Goal Achieved!";
+      document.getElementById("fxBaseLabel").textContent = "1 " + pCurr + "=";
+      document.getElementById("fxTargetLabel").textContent = hCurr;
+      document.getElementById("targetBadgeText").textContent = "Goal: " + targetHome.toLocaleString() + " " + hCurr + " (≈ " + Math.round(targetHome / fx).toLocaleString() + " " + pCurr + ")";
+      document.getElementById("totalSavingsHome").textContent = totalHome.toLocaleString() + " " + hCurr;
+      document.getElementById("totalSavingsPrimary").textContent = "≈ " + Math.round(totalHome / fx).toLocaleString() + " " + pCurr;
+      document.getElementById("remainingGapText").textContent = gapHome > 0 ? ("Gap: " + gapHome.toLocaleString() + " " + hCurr) : "🎉 Goal Achieved!";
       document.getElementById("progressPercent").textContent = pct + "%";
       document.getElementById("progressBar").style.width = pct + "%";
       document.getElementById("cardTargetDate").textContent = appState.targetEndDate;
       document.getElementById("weeksLeftText").textContent = weeksLeft + " wks";
-      document.getElementById("weeklyNeedPrimary").textContent = "$" + weeklyNeed.toLocaleString() + " " + pCurr;
-      document.getElementById("superRefundEst").textContent = "$" + Math.round(superRef).toLocaleString() + " " + pCurr;
+      document.getElementById("weeklyNeedPrimary").textContent = weeklyNeed.toLocaleString() + " " + pCurr;
+      document.getElementById("superRefundEst").textContent = Math.round(superRef).toLocaleString() + " " + pCurr;
       document.querySelectorAll(".primaryCurrText").forEach(function(el) { el.textContent = pCurr; });
 
-      document.getElementById("primaryPoolTitle").textContent = "Overseas Pool (" + pCurr + ")";
-      document.getElementById("primaryBalance").textContent = "$" + pNet.toLocaleString() + " " + pCurr;
-      document.getElementById("primaryIncome").textContent = "+$" + pInc.toLocaleString();
-      document.getElementById("primaryExpense").textContent = "-$" + pExp.toLocaleString();
+      document.getElementById("primaryPoolTitle").textContent = "Working Currency Pool (" + pCurr + ")";
+      document.getElementById("primaryBalance").textContent = pNet.toLocaleString() + " " + pCurr;
+      document.getElementById("primaryIncome").textContent = "+" + pInc.toLocaleString() + " " + pCurr;
+      document.getElementById("primaryExpense").textContent = "-" + pExp.toLocaleString() + " " + pCurr;
 
-      document.getElementById("homePoolTitle").textContent = "Home Pool (" + hCurr + ")";
-      document.getElementById("homeBalance").textContent = hCurr + " " + hNet.toLocaleString();
-      document.getElementById("homeIncome").textContent = "+" + hCurr + " " + hInc.toLocaleString();
-      document.getElementById("homeExpense").textContent = "-" + hCurr + " " + hExp.toLocaleString();
+      document.getElementById("homePoolTitle").textContent = "Home Currency Pool (" + hCurr + ")";
+      document.getElementById("homeBalance").textContent = hNet.toLocaleString() + " " + hCurr;
+      document.getElementById("homeIncome").textContent = "+" + hInc.toLocaleString() + " " + hCurr;
+      document.getElementById("homeExpense").textContent = "-" + hExp.toLocaleString() + " " + hCurr;
 
       renderPiggyBank(pct);
     }
@@ -973,7 +1082,7 @@
         var pct = Math.round((item[1] / sum) * 100);
         return '<div class="p-2 rounded-lg bg-stone-50 border border-stone-100 flex items-center justify-between">' +
           '<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:' + palette[idx % palette.length] + '"></span><span class="font-bold text-stone-800">' + item[0] + '</span></div>' +
-          '<span class="font-mono font-bold">' + hCurr + ' ' + Math.round(item[1]).toLocaleString() + ' (' + pct + '%)</span>' +
+          '<span class="font-mono font-bold">' + Math.round(item[1]).toLocaleString() + ' ' + hCurr + ' (' + pct + '%)</span>' +
         '</div>';
       }).join("");
     }
@@ -987,7 +1096,6 @@
       }
     }
 
-    window.onTxFilterTypeChange = function() { renderTransactions(); };
     window.resetTxFilters = function() {
       document.getElementById("txFilterType").value = "ALL";
       document.getElementById("txFilterCategory").value = "ALL";
@@ -1057,7 +1165,7 @@
       var p = appState.primaryCurrency || "AUD";
       var h = appState.homeCurrency || "TWD";
       var curSel = document.getElementById("txCurrency");
-      curSel.innerHTML = '<option value="' + p + '">' + p + '</option><option value="' + h + '">' + h + '</option>';
+      curSel.innerHTML = '<option value="' + p + '">' + p + '</option>' + (h !== p ? '<option value="' + h + '">' + h + '</option>' : '');
       curSel.value = existing ? existing.currency : p;
 
       var cats = (effType === "income") ? appState.incomeCategories : appState.expenseCategories;
@@ -1151,14 +1259,12 @@
       switchFinanceCategoryTab(currentManageCatTab);
     };
 
-    // --- 動態多階段工時規劃器 ---
+    // --- 動態多階段工時規劃器（支援任意幣別） ---
     function renderPlannerModule() {
       var root = document.getElementById("content-planner");
       if (!root) return;
       var c = appState.phase1Contract;
-      var fx = +appState.fxRate || 22.0;
       var pCurr = appState.primaryCurrency || "AUD";
-      var hCurr = appState.homeCurrency || "TWD";
 
       root.innerHTML =
         '<div class="space-y-5">' +
@@ -1175,20 +1281,19 @@
           '</div>' +
 
           '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs items-start">' +
-            '<!-- 階段一：固定合約 / 包吃住期 -->' +
             '<div class="bg-amber-50/70 rounded-2xl p-5 border border-amber-200 shadow-sm space-y-3.5">' +
               '<div class="flex justify-between items-center">' +
-                '<div><span class="px-2 py-0.5 rounded-full bg-amber-600/15 text-amber-900 font-extrabold text-[11px]">Stage 1｜Fixed Contract / Live-in</span><h4 class="text-sm font-extrabold text-stone-900 mt-1">階段一：固定週薪合約期（如包吃住/Au Pair/固定底薪）</h4></div>' +
+                '<div><span class="px-2 py-0.5 rounded-full bg-amber-600/15 text-amber-900 font-extrabold text-[11px]">Stage 1｜Fixed Contract / Live-in</span><h4 class="text-sm font-extrabold text-stone-900 mt-1">階段一：固定週薪合約期（包吃住 / 固定底薪）</h4></div>' +
                 '<span id="p1-weeks-badge" class="px-2.5 py-1 rounded-xl bg-stone-900 text-amber-300 font-mono font-bold text-[11px]">-- wks</span>' +
               '</div>' +
               '<div class="grid grid-cols-2 gap-2.5 bg-white p-3 rounded-xl border border-amber-200">' +
                 '<div><label class="block font-bold text-stone-500 mb-1">開始日 Start</label><input type="date" id="p1Start" value="' + c.startDate + '" onchange="updatePhase1()" class="w-full p-1.5 border rounded-lg font-mono font-bold !min-h-0"></div>' +
                 '<div><label class="block font-bold text-stone-500 mb-1">結束日 End</label><input type="date" id="p1End" value="' + c.endDate + '" onchange="updatePhase1()" class="w-full p-1.5 border rounded-lg font-mono font-bold !min-h-0"></div>' +
                 '<div><label class="block font-bold text-stone-500 mb-1">固定週薪 Weekly Pay (' + pCurr + ')</label><input type="number" id="p1Pay" value="' + c.weeklyPay + '" oninput="updatePhase1()" class="w-full p-1.5 border rounded-lg font-mono font-bold text-emerald-700 !min-h-0"></div>' +
-                '<div><label class="block font-bold text-stone-500 mb-1">每週開銷 Weekly Spend</label><input type="number" id="p1Spend" value="' + c.personalSpend + '" oninput="updatePhase1()" class="w-full p-1.5 border rounded-lg font-mono font-bold text-rose-600 !min-h-0"></div>' +
+                '<div><label class="block font-bold text-stone-500 mb-1">每週開銷 Weekly Spend (' + pCurr + ')</label><input type="number" id="p1Spend" value="' + c.personalSpend + '" oninput="updatePhase1()" class="w-full p-1.5 border rounded-lg font-mono font-bold text-rose-600 !min-h-0"></div>' +
               '</div>' +
               '<div class="bg-white p-3 rounded-xl border border-amber-300 space-y-1.5">' +
-                '<div class="flex justify-between"><label class="font-extrabold text-stone-800">💪 每週額外兼職補貼 Extra / wk</label><span class="font-mono font-extrabold text-amber-800">+ ' + pCurr + ' <span id="p1ExtraLbl">' + c.extraWeekly + '</span></span></div>' +
+                '<div class="flex justify-between"><label class="font-extrabold text-stone-800">💪 每週額外兼職補貼 Extra / wk</label><span class="font-mono font-extrabold text-amber-800">+ <span id="p1ExtraLbl">' + c.extraWeekly + '</span> ' + pCurr + '</span></div>' +
                 '<input type="range" id="p1ExtraSlider" min="0" max="800" step="10" value="' + c.extraWeekly + '" oninput="updatePhase1()" class="w-full accent-amber-600 cursor-pointer">' +
               '</div>' +
               '<div class="bg-stone-900 text-white rounded-xl p-3 flex justify-between items-center">' +
@@ -1197,7 +1302,6 @@
               '</div>' +
             '</div>' +
 
-            '<!-- 階段二起：可新增多階段彈性排班 -->' +
             '<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-3.5">' +
               '<div class="flex justify-between items-center">' +
                 '<div><span class="px-2 py-0.5 rounded-full bg-sky-600/15 text-sky-900 font-extrabold text-[11px]">Stage 2+｜Casual / Shift Jobs</span><h4 class="text-sm font-extrabold text-stone-900 mt-1">階段二起：時薪工作（支援保底～樂觀工時區間）</h4></div>' +
@@ -1207,10 +1311,9 @@
             '</div>' +
           '</div>' +
 
-          '<!-- 全階段大統整看板 -->' +
           '<div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-3">' +
             '<div class="flex justify-between items-center">' +
-              '<h4 class="text-sm font-extrabold text-stone-900">📊 離澳前最終總資產預估（現有存款 ＋ 階段一 ＋ 階段二起）</h4>' +
+              '<h4 class="text-sm font-extrabold text-stone-900">📊 離境前最終總資產預估（現有存款 ＋ 階段一 ＋ 階段二起）</h4>' +
               '<span id="sum-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-mono font-extrabold text-xs">0%</span>' +
             '</div>' +
             '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">' +
@@ -1229,7 +1332,7 @@
     function renderWorkStages() {
       var listEl = document.getElementById("work-stages-list");
       if (!listEl) return;
-      listEl.innerHTML = appState.workStages.map(function(st, idx) {
+      listEl.innerHTML = appState.workStages.map(function(st) {
         return '<div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">' +
           '<div class="flex items-center justify-between gap-2">' +
             '<input type="text" value="' + st.name + '" onchange="editStage(\'' + st.id + '\',\'name\',this.value)" class="flex-1 p-1.5 bg-white border rounded-lg font-bold text-xs !min-h-0">' +
@@ -1309,16 +1412,16 @@
       var grandHome = Math.round(curHome + (s1NetP + s2MidP) * fx);
       var pct = targetHome > 0 ? Math.min(100, Math.round((grandHome / targetHome) * 100)) : 0;
 
-      document.getElementById("pl-target-p").textContent = pCurr + " " + targetP.toLocaleString();
-      document.getElementById("pl-current-p").textContent = pCurr + " " + curP.toLocaleString();
-      document.getElementById("pl-gap-p").textContent = pCurr + " " + gapP.toLocaleString();
+      document.getElementById("pl-target-p").textContent = targetP.toLocaleString() + " " + pCurr;
+      document.getElementById("pl-current-p").textContent = curP.toLocaleString() + " " + pCurr;
+      document.getElementById("pl-gap-p").textContent = gapP.toLocaleString() + " " + pCurr;
       document.getElementById("p1-weeks-badge").textContent = wks1.toFixed(1) + " wks";
-      document.getElementById("p1-net-total").textContent = pCurr + " " + s1NetP.toLocaleString();
+      document.getElementById("p1-net-total").textContent = s1NetP.toLocaleString() + " " + pCurr;
 
-      document.getElementById("sum-cur").textContent = hCurr + " " + curHome.toLocaleString();
-      document.getElementById("sum-s1").textContent = "+ " + pCurr + " " + s1NetP.toLocaleString();
-      document.getElementById("sum-s2").textContent = pCurr + " " + Math.round(s2MinP).toLocaleString() + " ~ " + Math.round(s2MaxP).toLocaleString();
-      document.getElementById("sum-grand").textContent = hCurr + " " + grandHome.toLocaleString();
+      document.getElementById("sum-cur").textContent = curHome.toLocaleString() + " " + hCurr;
+      document.getElementById("sum-s1").textContent = "+" + s1NetP.toLocaleString() + " " + pCurr;
+      document.getElementById("sum-s2").textContent = Math.round(s2MinP).toLocaleString() + "~" + Math.round(s2MaxP).toLocaleString() + " " + pCurr;
+      document.getElementById("sum-grand").textContent = grandHome.toLocaleString() + " " + hCurr;
       document.getElementById("sum-badge").textContent = "Est. " + pct + "%";
     }
 
@@ -1394,11 +1497,63 @@
       showToast("🍅 Logged " + loggedMins + " mins!");
     };
 
-    // --- 時程日曆 ---
+    // --- 全球多時區日曆與即時換算引擎 ---
+    function shiftTimeByHours(hhmm, deltaHours) {
+      if (!hhmm) return "";
+      var parts = hhmm.split(":").map(Number);
+      var totalMins = parts[0] * 60 + parts[1] + Math.round(deltaHours * 60);
+      var dayShift = 0;
+      while (totalMins < 0) { totalMins += 1440; dayShift--; }
+      while (totalMins >= 1440) { totalMins -= 1440; dayShift++; }
+      var h = String(Math.floor(totalMins / 60)).padStart(2, "0");
+      var m = String(totalMins % 60).padStart(2, "0");
+      var suffix = dayShift > 0 ? " (+1d)" : (dayShift < 0 ? " (-1d)" : "");
+      return h + ":" + m + suffix;
+    }
+
+    function computeEventTimezonePair(ev) {
+      if (!ev.time) return null;
+      var localOff = parseFloat(appState.currentTzOffset !== undefined ? appState.currentTzOffset : 10);
+      var homeOff = parseFloat(appState.homeTzOffset !== undefined ? appState.homeTzOffset : 8);
+      var base = ev.baseTz || "LOCAL";
+
+      var sourceOff = localOff;
+      if (base === "HOME") sourceOff = homeOff;
+      else if (base !== "LOCAL" && !isNaN(parseFloat(base))) sourceOff = parseFloat(base);
+
+      return {
+        localStr: shiftTimeByHours(ev.time, localOff - sourceOff),
+        homeStr: shiftTimeByHours(ev.time, homeOff - sourceOff),
+        sourceLabel: base === "LOCAL" ? ("UTC" + (localOff >= 0 ? "+" : "") + localOff) : (base === "HOME" ? ("Home UTC" + (homeOff >= 0 ? "+" : "") + homeOff) : ("UTC" + (sourceOff >= 0 ? "+" : "") + sourceOff))
+      };
+    }
+
+    window.changeUserTimeZone = function(val) {
+      appState.currentTzOffset = parseFloat(val);
+      saveState();
+      renderCalendar();
+      showToast("📍 Updated Current Timezone to UTC" + (appState.currentTzOffset >= 0 ? "+" : "") + appState.currentTzOffset);
+    };
+
+    window.updateEventTzPreview = function() {
+      var t = document.getElementById("eventStartTime").value;
+      var box = document.getElementById("eventTzPreviewBox");
+      if (!t) { box.classList.add("hidden"); return; }
+      var pair = computeEventTimezonePair({
+        time: t,
+        baseTz: document.getElementById("eventBaseTzOffset").value
+      });
+      box.classList.remove("hidden");
+      document.getElementById("eventTzPreviewText").textContent = "當地 " + pair.localStr + " ｜ 母國 " + pair.homeStr;
+    };
+
     function renderCalendar() {
       var year = calendarDate.getFullYear();
       var month = calendarDate.getMonth();
       document.getElementById("calendarMonthTitle").textContent = year + " / " + String(month + 1).padStart(2, "0");
+      var tzSel = document.getElementById("userCurrentTimeZone");
+      if (tzSel) tzSel.value = String(appState.currentTzOffset !== undefined ? appState.currentTzOffset : 10);
+
       var grid = document.getElementById("calendarGrid");
       if (!grid) return;
       grid.innerHTML = "";
@@ -1408,19 +1563,25 @@
       var todayStr = getTodayStr(0);
 
       for (var i = 0; i < firstDay; i++) {
-        grid.innerHTML += '<div class="bg-stone-50 min-h-[52px] sm:min-h-[82px]"></div>';
+        grid.innerHTML += '<div class="bg-stone-50 min-h-[54px] sm:min-h-[86px]"></div>';
       }
       for (var d = 1; d <= totalDays; d++) {
         var dStr = year + "-" + String(month + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
-        var evs = (appState.events || []).filter(function(e) { return e.date === dStr; });
+        var evs = (appState.events || []).filter(function(e) {
+          if (e.endDate && e.endDate > e.date) return dStr >= e.date && dStr <= e.endDate;
+          return e.date === dStr;
+        });
         var isSel = dStr === selectedCalendarDateStr;
         var isTod = dStr === todayStr;
         grid.innerHTML +=
-          '<div onclick="selectCalDay(\'' + dStr + '\')" class="' + (isSel ? "bg-amber-50 ring-2 ring-inset ring-amber-700" : "bg-white hover:bg-stone-50") + ' min-h-[52px] sm:min-h-[82px] p-1.5 cursor-pointer flex flex-col justify-between">' +
+          '<div onclick="selectCalDay(\'' + dStr + '\')" class="' + (isSel ? "bg-amber-50 ring-2 ring-inset ring-amber-700" : "bg-white hover:bg-stone-50") + ' min-h-[54px] sm:min-h-[86px] p-1.5 cursor-pointer flex flex-col justify-between">' +
             '<span class="font-mono text-xs font-bold ' + (isTod ? "w-5 h-5 rounded-full bg-amber-800 text-white inline-flex items-center justify-center" : "text-stone-700") + '">' + d + '</span>' +
             '<div class="space-y-0.5 mt-1">' +
               evs.slice(0, 2).map(function(e) {
-                return '<div class="text-[10px] truncate px-1 rounded ' + (e.status === "completed" ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-950") + '">' + e.title + '</div>';
+                var pair = computeEventTimezonePair(e);
+                return '<div class="text-[10px] truncate px-1 rounded ' + (e.status === "completed" ? "bg-emerald-100 text-emerald-900" : (e.status === "cancelled" ? "bg-stone-200 text-stone-400 line-through" : "bg-amber-100 text-amber-950")) + '">' +
+                  (pair ? ("[" + pair.localStr.split(" ")[0] + "] ") : "") + e.title +
+                '</div>';
               }).join("") +
             '</div>' +
           '</div>';
@@ -1430,17 +1591,27 @@
 
     function renderSelectedDayAgenda() {
       document.getElementById("selectedDayAgendaTitle").textContent = selectedCalendarDateStr;
-      var list = (appState.events || []).filter(function(e) { return e.date === selectedCalendarDateStr; });
+      var list = (appState.events || []).filter(function(e) {
+        if (e.endDate && e.endDate > e.date) return selectedCalendarDateStr >= e.date && selectedCalendarDateStr <= e.endDate;
+        return e.date === selectedCalendarDateStr;
+      });
       var box = document.getElementById("selectedDayAgendaList");
       if (list.length === 0) {
         box.innerHTML = '<p class="text-xs text-stone-400 text-center py-3">No events on this day.</p>';
         return;
       }
       box.innerHTML = list.map(function(e) {
-        return '<div onclick="openEditEvent(\'' + e.id + '\')" class="p-3 bg-white rounded-xl border hover:border-amber-700 cursor-pointer flex justify-between items-center text-xs">' +
-          '<div><span class="font-bold text-stone-900">' + (e.status === "completed" ? "✅ " : "📌 ") + e.title + '</span>' +
-          (e.desc ? '<p class="text-stone-500 mt-0.5">' + e.desc + '</p>' : '') + '</div>' +
-          '<span class="font-mono text-amber-800 font-bold">' + (e.time || "All day") + '</span>' +
+        var pair = computeEventTimezonePair(e);
+        var timeTag = pair
+          ? ('<span class="font-mono text-[11px] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded text-amber-950 font-bold">當地 ' + pair.localStr + ' ｜ 母國 ' + pair.homeStr + '</span>')
+          : '<span class="font-mono text-[11px] text-stone-400">All Day</span>';
+        return '<div onclick="openEditEvent(\'' + e.id + '\')" class="p-3 bg-white rounded-xl border hover:border-amber-700 cursor-pointer flex flex-wrap justify-between items-center gap-2 text-xs">' +
+          '<div class="space-y-1">' +
+            '<div class="font-bold text-stone-900 ' + (e.status === "cancelled" ? "line-through text-stone-400" : "") + '">' + (e.status === "completed" ? "✅ " : "📌 ") + e.title + '</div>' +
+            timeTag +
+            (e.desc ? '<p class="text-stone-500">' + e.desc + '</p>' : '') +
+          '</div>' +
+          '<span class="text-amber-800 font-bold">✏️ Edit</span>' +
         '</div>';
       }).join("");
     }
@@ -1456,9 +1627,12 @@
       document.getElementById("eventId").value = "";
       document.getElementById("eventTitle").value = "";
       document.getElementById("eventDate").value = selectedCalendarDateStr;
+      document.getElementById("eventEndDate").value = "";
       document.getElementById("eventStartTime").value = "";
+      document.getElementById("eventBaseTzOffset").value = "LOCAL";
       document.getElementById("eventStatus").value = "pending";
       document.getElementById("eventDesc").value = "";
+      document.getElementById("eventTzPreviewBox").classList.add("hidden");
       document.getElementById("eventDeleteBtn").classList.add("hidden");
       document.getElementById("eventModal").classList.remove("hidden");
     };
@@ -1471,10 +1645,13 @@
       document.getElementById("eventId").value = ev.id;
       document.getElementById("eventTitle").value = ev.title;
       document.getElementById("eventDate").value = ev.date;
+      document.getElementById("eventEndDate").value = ev.endDate || "";
       document.getElementById("eventStartTime").value = ev.time || "";
+      document.getElementById("eventBaseTzOffset").value = ev.baseTz || "LOCAL";
       document.getElementById("eventStatus").value = ev.status || "pending";
       document.getElementById("eventDesc").value = ev.desc || "";
       document.getElementById("eventDeleteBtn").classList.remove("hidden");
+      updateEventTzPreview();
       document.getElementById("eventModal").classList.remove("hidden");
     };
 
@@ -1485,7 +1662,9 @@
         id: id || ("ev_" + Date.now()),
         title: document.getElementById("eventTitle").value.trim(),
         date: document.getElementById("eventDate").value,
+        endDate: document.getElementById("eventEndDate").value,
         time: document.getElementById("eventStartTime").value,
+        baseTz: document.getElementById("eventBaseTzOffset").value,
         status: document.getElementById("eventStatus").value,
         desc: document.getElementById("eventDesc").value.trim()
       };
@@ -1570,12 +1749,29 @@
       renderGear();
     };
 
-    // --- 踩點地圖 ---
+    // --- 住處標記與「一鍵搜尋周邊 Woolworths / Coles / 銀行 / 自訂目標」地圖模組 ---
     var leafletMap = null;
     var activeTownId = null;
+    var homeBaseMarker = null;
+    var homeBaseCircle = null;
+    var nearbyMarkersLayer = null;
 
     function getAllTowns() {
       return DEFAULT_TOWNS.concat(appState.customTowns || []);
+    }
+
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      var R = 6371000;
+      var dLat = (lat2 - lat1) * Math.PI / 180;
+      var dLon = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function formatDist(m) {
+      return m >= 1000 ? ((m / 1000).toFixed(2) + " km") : (m + " m");
     }
 
     function renderTownsDirectory() {
@@ -1584,23 +1780,31 @@
       grid.innerHTML = getAllTowns().map(function(t) {
         var places = (t.places || []).concat(appState.customPlacesByTown[t.id] || []);
         var vis = places.filter(function(p) { return appState.mapSavedData[p.id] && appState.mapSavedData[p.id].visited; }).length;
+        var hasHome = Boolean(appState.homeBaseByTown && appState.homeBaseByTown[t.id]);
         return '<div onclick="openTownMap(\'' + t.id + '\')" class="bg-white rounded-2xl p-5 border border-stone-200 hover:border-amber-700 cursor-pointer space-y-2 shadow-xs">' +
-          '<div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-stone-900">🏙️ ' + t.name + '</h3><span class="text-xs text-amber-800 font-bold">Open ➔</span></div>' +
+          '<div class="flex justify-between items-center">' +
+            '<h3 class="font-extrabold text-sm text-stone-900">🏙️ ' + t.name + '</h3>' +
+            '<span class="text-xs text-amber-800 font-bold">Open ➔</span>' +
+          '</div>' +
           '<p class="text-xs text-stone-500 line-clamp-2">' + t.description + '</p>' +
-          '<div class="pt-2 border-t text-[11px] font-bold text-emerald-700">✅ Checked-in: ' + vis + ' / ' + places.length + '</div>' +
+          '<div class="pt-2 border-t flex items-center justify-between text-[11px] font-bold">' +
+            '<span class="text-emerald-700">✅ Checked-in: ' + vis + ' / ' + places.length + '</span>' +
+            (hasHome ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">🏠 已設住處</span>' : '<span class="text-stone-400">尚未設住處</span>') +
+          '</div>' +
         '</div>';
       }).join("");
     }
 
     window.openAddCustomTownModal = function() {
-      var name = prompt("Enter City / Town Name (e.g., Perth WA, Gold Coast QLD):");
+      var name = prompt("Enter City / Town Name (e.g., Perth WA, Gold Coast QLD, Auckland NZ):");
       if (!name || !name.trim()) return;
-      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(name.trim() + " Australia"))
+      showToast("🔍 Locating " + name.trim() + "...");
+      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(name.trim()))
         .then(function(r) { return r.json(); })
         .then(function(res) {
           var lat = res[0] ? parseFloat(res[0].lat) : -27.47;
           var lng = res[0] ? parseFloat(res[0].lon) : 153.02;
-          appState.customTowns.push({ id: "ct_" + Date.now(), name: name.trim(), lat: lat, lng: lng, zoom: 13, description: "Custom exploration map.", places: [] });
+          appState.customTowns.push({ id: "ct_" + Date.now(), name: name.trim(), lat: lat, lng: lng, zoom: 14, description: "Custom city map. Set your Home Base to search nearby supermarkets & banks!", places: [] });
           saveState();
           renderTownsDirectory();
           showToast("✅ Added " + name.trim());
@@ -1614,52 +1818,270 @@
       document.getElementById("towns-directory-view").classList.add("hidden");
       document.getElementById("town-map-detail-view").classList.remove("hidden");
       document.getElementById("active-town-title").textContent = town.name;
+      clearNearbySearchMarkers();
 
       if (!leafletMap) {
         leafletMap = L.map("brisbaneLeafletMap").setView([town.lat, town.lng], town.zoom || 14);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(leafletMap);
+        nearbyMarkersLayer = L.layerGroup().addTo(leafletMap);
+
         leafletMap.on("click", function(e) {
           if (!activeTownId) return;
-          var pName = prompt("Add new pin at this location (Enter Shop/Spot Name):");
-          if (!pName || !pName.trim()) return;
-          if (!appState.customPlacesByTown[activeTownId]) appState.customPlacesByTown[activeTownId] = [];
-          appState.customPlacesByTown[activeTownId].push({
-            id: "cp_" + Date.now(), name: pName.trim(), categoryLabel: "Custom Pin", color: "#059669", iconText: "📍",
-            lat: e.latlng.lat, lng: e.latlng.lng, address: e.latlng.lat.toFixed(4) + ", " + e.latlng.lng.toFixed(4), features: "User pinned location."
-          });
-          saveState();
-          refreshTownMarkers();
+          var lat = Number(e.latlng.lat.toFixed(6));
+          var lng = Number(e.latlng.lng.toFixed(6));
+          var choice = prompt(
+            "📍 座標 (" + lat + ", " + lng + ")\n" +
+            "請輸入操作代號：\n" +
+            "1 = 設為「🏠 我的住處 / 基地」（可一鍵找周邊 Woolworths/Coles/銀行）\n" +
+            "2 = 新增一般探索地標",
+            "1"
+          );
+          if (choice === "1") {
+            var hName = prompt("輸入住處名稱（例如：My Sharehouse / Backpackers）：", "🏠 我的住處 Home Base");
+            if (hName && hName.trim()) {
+              setHomeBaseForActiveTown(hName.trim(), lat, lng, lat + ", " + lng);
+            }
+          } else if (choice === "2") {
+            var pName = prompt("輸入地標名稱（例如：常去的咖啡廳 / 工廠）：");
+            if (pName && pName.trim()) {
+              addPinToActiveTown(pName.trim(), "Custom Pin", "#0ea5e9", "📍", lat, lng, lat + ", " + lng);
+            }
+          }
         });
       }
+
       setTimeout(function() {
         leafletMap.invalidateSize();
-        leafletMap.setView([town.lat, town.lng], town.zoom || 14);
+        var home = appState.homeBaseByTown && appState.homeBaseByTown[town.id];
+        if (home) leafletMap.setView([home.lat, home.lng], 14);
+        else leafletMap.setView([town.lat, town.lng], town.zoom || 14);
         refreshTownMarkers();
       }, 100);
+    };
+
+    function setHomeBaseForActiveTown(name, lat, lng, address) {
+      if (!activeTownId) return;
+      if (!appState.homeBaseByTown) appState.homeBaseByTown = {};
+      appState.homeBaseByTown[activeTownId] = { name: name, lat: lat, lng: lng, address: address };
+      saveState();
+      refreshTownMarkers();
+      showToast("🏠 已將「" + name + "」設為住處！現在可點左側按鈕找最近超市與銀行");
+    }
+
+    function addPinToActiveTown(name, catLabel, color, iconText, lat, lng, address) {
+      if (!activeTownId) return;
+      if (!appState.customPlacesByTown[activeTownId]) appState.customPlacesByTown[activeTownId] = [];
+      appState.customPlacesByTown[activeTownId].push({
+        id: "cp_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        name: name, categoryLabel: catLabel, color: color, iconText: iconText,
+        lat: lat, lng: lng, address: address, features: "Pinned location."
+      });
+      saveState();
+      refreshTownMarkers();
+    }
+
+    window.geocodeAndPinLocation = function() {
+      if (!activeTownId) return;
+      var q = document.getElementById("geocode-address-input").value.trim();
+      if (!q) return;
+      var town = getAllTowns().find(function(t) { return t.id === activeTownId; });
+      showToast("🔍 正在定位地址...");
+      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q + " " + (town ? town.name : "")))
+        .then(function(r) { return r.json(); })
+        .then(function(list) {
+          if (!list || list.length === 0) {
+            showToast("⚠️ 找不到該地址，請嘗試更精確的英文路名");
+            return;
+          }
+          var lat = parseFloat(list[0].lat);
+          var lng = parseFloat(list[0].lon);
+          leafletMap.flyTo([lat, lng], 15, { duration: 0.7 });
+          if (confirm("📍 找到位置：" + list[0].display_name + "\n\n是否直接將此位置設為「🏠 我的住處（Home Base）」？")) {
+            setHomeBaseForActiveTown("🏠 " + q, lat, lng, list[0].display_name);
+          } else {
+            addPinToActiveTown(q, "Searched Pin", "#0ea5e9", "📍", lat, lng, list[0].display_name);
+          }
+          document.getElementById("geocode-address-input").value = "";
+        });
+    };
+
+    window.searchNearbyFromBase = function(keyword, iconEmoji) {
+      if (!activeTownId) return;
+      var home = appState.homeBaseByTown && appState.homeBaseByTown[activeTownId];
+      var town = getAllTowns().find(function(t) { return t.id === activeTownId; });
+      var centerLat = home ? home.lat : (town ? town.lat : -27.47);
+      var centerLng = home ? home.lng : (town ? town.lng : 153.02);
+
+      var box = document.getElementById("nearby-search-results-box");
+      box.classList.remove("hidden");
+      box.innerHTML = '<div class="text-[11px] text-amber-900 font-bold py-2 text-center">⏳ 正在搜尋' + (home ? '住處' : '城鎮中心') + '方圓 4km 內最近的「' + keyword + '」...</div>';
+
+      var kwLower = keyword.toLowerCase();
+      var filterClause = '["name"~"' + keyword.replace(/"/g, '') + '",i]';
+      if (kwLower === "bank") filterClause = '["amenity"~"bank|atm"]';
+      else if (kwLower === "pharmacy") filterClause = '["amenity"="pharmacy"]';
+      else if (kwLower === "station") filterClause = '["railway"="station"]';
+
+      var query = '[out:json][timeout:15];(node' + filterClause + '(around:4000,' + centerLat + ',' + centerLng + ');way' + filterClause + '(around:4000,' + centerLat + ',' + centerLng + '););out center 25;';
+
+      fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query)
+      })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var elements = (data && data.elements) ? data.elements : [];
+          var results = elements.map(function(el) {
+            var lat = el.lat || (el.center && el.center.lat);
+            var lng = el.lon || (el.center && el.center.lon);
+            var tags = el.tags || {};
+            var title = tags.name || tags.brand || keyword;
+            var addr = [tags["addr:housenumber"], tags["addr:street"], tags["addr:suburb"]].filter(Boolean).join(" ") || "距離中心 " + formatDist(calcDistanceMeters(centerLat, centerLng, lat, lng));
+            return {
+              name: title,
+              lat: lat,
+              lng: lng,
+              address: addr,
+              dist: calcDistanceMeters(centerLat, centerLng, lat, lng)
+            };
+          }).filter(function(item) { return item.lat && item.lng; });
+
+          results.sort(function(a, b) { return a.dist - b.dist; });
+          var unique = [];
+          results.forEach(function(item) {
+            var dup = unique.some(function(u) { return u.name === item.name && Math.abs(u.dist - item.dist) < 80; });
+            if (!dup && unique.length < 8) unique.push(item);
+          });
+
+          if (nearbyMarkersLayer) nearbyMarkersLayer.clearLayers();
+
+          if (unique.length === 0) {
+            box.innerHTML = '<div class="text-[11px] text-stone-500 py-2 text-center">方圓 4km 內找不到「' + keyword + '」，建議嘗試英文店名或放大範圍</div>';
+            return;
+          }
+
+          unique.forEach(function(item, idx) {
+            var mIcon = L.divIcon({
+              className: "",
+              html: '<div class="custom-pin" style="background:#047857;width:30px;height:30px;font-size:14px;color:#fff;">' + (iconEmoji || "📍") + '</div>',
+              iconSize: [30, 30], iconAnchor: [15, 15]
+            });
+            var mk = L.marker([item.lat, item.lng], { icon: mIcon }).addTo(nearbyMarkersLayer);
+            mk.bindPopup("<b>#" + (idx + 1) + " " + item.name + "</b><br>距離：" + formatDist(item.dist) + "<br>" + item.address);
+            if (home) {
+              L.polyline([[home.lat, home.lng], [item.lat, item.lng]], { color: "#059669", weight: 2, dashArray: "5,5", opacity: 0.7 }).addTo(nearbyMarkersLayer);
+            }
+          });
+
+          if (home) {
+            var bounds = L.latLngBounds([[home.lat, home.lng], [unique[0].lat, unique[0].lng]]);
+            leafletMap.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+          } else {
+            leafletMap.flyTo([unique[0].lat, unique[0].lng], 15);
+          }
+
+          box.innerHTML = unique.map(function(item, idx) {
+            var safeName = item.name.replace(/'/g, "\\'");
+            var safeAddr = item.address.replace(/'/g, "\\'");
+            return '<div class="flex items-center justify-between gap-2 p-1.5 bg-white rounded-lg border border-emerald-200 text-[11px]">' +
+              '<div onclick="leafletMap.flyTo([' + item.lat + ',' + item.lng + '], 16)" class="cursor-pointer min-w-0 flex-1">' +
+                '<div class="font-bold text-stone-900 truncate">#' + (idx + 1) + ' ' + item.name + ' <span class="text-emerald-700 font-mono">(' + formatDist(item.dist) + ')</span></div>' +
+                '<div class="text-[10px] text-stone-500 truncate">' + item.address + '</div>' +
+              '</div>' +
+              '<button type="button" onclick="saveNearbyToTownPins(\'' + safeName + '\',\'' + (iconEmoji || "📍") + '\',' + item.lat + ',' + item.lng + ',\'' + safeAddr + '\')" class="px-2 py-0.5 bg-emerald-600 text-white rounded font-bold shrink-0 cursor-pointer !min-h-0">＋釘選</button>' +
+            '</div>';
+          }).join("");
+        })
+        .catch(function() {
+          box.innerHTML = '<div class="text-[11px] text-rose-600 py-2 text-center">周邊查詢連線逾時，請稍後再試</div>';
+        });
+    };
+
+    window.searchCustomNearbyFromBase = function() {
+      var inp = document.getElementById("custom-nearby-query");
+      var q = inp ? inp.value.trim() : "";
+      if (!q) return;
+      searchNearbyFromBase(q, "🎯");
+    };
+
+    window.saveNearbyToTownPins = function(name, icon, lat, lng, addr) {
+      addPinToActiveTown(name, "Nearby Store/Service", "#059669", icon, lat, lng, addr);
+      showToast("📌 已將「" + name + "」加入本城鎮地標清單！");
+    };
+
+    window.clearNearbySearchMarkers = function() {
+      if (nearbyMarkersLayer) nearbyMarkersLayer.clearLayers();
+      var box = document.getElementById("nearby-search-results-box");
+      if (box) box.classList.add("hidden");
     };
 
     function refreshTownMarkers() {
       var town = getAllTowns().find(function(t) { return t.id === activeTownId; });
       if (!town || !leafletMap) return;
-      leafletMap.eachLayer(function(l) { if (l instanceof L.Marker) leafletMap.removeLayer(l); });
+
+      leafletMap.eachLayer(function(l) {
+        if (l instanceof L.Marker || l instanceof L.Circle) leafletMap.removeLayer(l);
+      });
+      if (nearbyMarkersLayer) nearbyMarkersLayer.addTo(leafletMap);
+
+      var home = appState.homeBaseByTown && appState.homeBaseByTown[town.id];
+      var homeBadge = document.getElementById("home-base-status-badge");
+      if (home) {
+        if (homeBadge) homeBadge.textContent = "🏠 住處：" + home.name;
+        var hIcon = L.divIcon({
+          className: "",
+          html: '<div class="custom-pin home-base" style="background:#dc2626;width:36px;height:36px;font-size:17px;color:#fff;">🏠</div>',
+          iconSize: [36, 36], iconAnchor: [18, 18]
+        });
+        homeBaseMarker = L.marker([home.lat, home.lng], { icon: hIcon }).addTo(leafletMap).bindPopup("<b>🏠 " + home.name + "</b><br>" + (home.address || ""));
+        homeBaseCircle = L.circle([home.lat, home.lng], { radius: 2000, color: "#dc2626", weight: 1.5, fillOpacity: 0.05 }).addTo(leafletMap);
+      } else {
+        if (homeBadge) homeBadge.textContent = "🏠 尚未設定住處（點擊地圖即可設為住處）";
+      }
 
       var places = (town.places || []).concat(appState.customPlacesByTown[town.id] || []);
       var visCount = 0;
       var panel = document.getElementById("map-detail-panel");
 
-      panel.innerHTML = places.map(function(p) {
-        var u = appState.mapSavedData[p.id] || { visited: false, note: "" };
-        if (u.visited) visCount++;
-        L.marker([p.lat, p.lng]).addTo(leafletMap).bindPopup("<b>" + p.name + "</b><br>" + p.address);
-        return '<div class="p-3 mb-2 rounded-xl border ' + (u.visited ? "border-emerald-300 bg-emerald-50/40" : "border-stone-200") + ' text-xs space-y-1.5">' +
-          '<div class="flex justify-between items-center"><strong class="text-stone-900">' + p.iconText + ' ' + p.name + '</strong>' +
-          '<button type="button" onclick="togglePinVisited(\'' + p.id + '\')" class="px-2 py-0.5 rounded font-bold cursor-pointer !min-h-0 ' + (u.visited ? "bg-emerald-600 text-white" : "bg-stone-200 text-stone-700") + '">' + (u.visited ? "✅ Visited" : "Check-in") + '</button></div>' +
-          '<p class="text-[11px] text-stone-500">' + p.features + '</p>' +
-        '</div>';
-      }).join("");
+      panel.innerHTML =
+        '<div class="text-[11px] font-bold text-stone-400 uppercase mb-2">📌 已儲存地標與周邊清單 (' + places.length + ')</div>' +
+        places.map(function(p) {
+          var u = appState.mapSavedData[p.id] || { visited: false };
+          if (u.visited) visCount++;
+          var distTag = home ? ('<span class="text-[10px] font-mono text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded">距住處 ' + formatDist(calcDistanceMeters(home.lat, home.lng, p.lat, p.lng)) + '</span>') : '';
+
+          var pIcon = L.divIcon({
+            className: "",
+            html: '<div class="custom-pin" style="background:' + (u.visited ? "#059669" : (p.color || "#0ea5e9")) + ';width:32px;height:32px;font-size:14px;color:#fff;">' + (p.iconText || "📍") + '</div>',
+            iconSize: [32, 32], iconAnchor: [16, 16]
+          });
+          L.marker([p.lat, p.lng], { icon: pIcon }).addTo(leafletMap).bindPopup("<b>" + p.name + "</b><br>" + (p.address || ""));
+
+          return '<div class="p-3 mb-2 rounded-xl border ' + (u.visited ? "border-emerald-300 bg-emerald-50/40" : "border-stone-200") + ' text-xs space-y-1.5">' +
+            '<div class="flex justify-between items-start gap-2">' +
+              '<div onclick="leafletMap.flyTo([' + p.lat + ',' + p.lng + '], 16)" class="cursor-pointer">' +
+                '<strong class="text-stone-900">' + (p.iconText || "📍") + ' ' + p.name + '</strong>' +
+                '<div class="flex items-center gap-1.5 mt-0.5">' + distTag + '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" onclick="promotePlaceToHomeBase(\'' + p.id + '\')" class="px-1.5 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded font-bold text-[10px] cursor-pointer !min-h-0" title="設為住處">🏠設住處</button>' +
+                '<button type="button" onclick="togglePinVisited(\'' + p.id + '\')" class="px-2 py-0.5 rounded font-bold cursor-pointer !min-h-0 ' + (u.visited ? "bg-emerald-600 text-white" : "bg-stone-200 text-stone-700") + '">' + (u.visited ? "✅" : "踩點") + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-[11px] text-stone-500">' + (p.address || p.features || "") + '</p>' +
+          '</div>';
+        }).join("");
 
       document.getElementById("active-town-progress").textContent = "Checked-in: " + visCount + " / " + places.length;
     }
+
+    window.promotePlaceToHomeBase = function(pid) {
+      if (!activeTownId) return;
+      var town = getAllTowns().find(function(t) { return t.id === activeTownId; });
+      var places = (town.places || []).concat(appState.customPlacesByTown[town.id] || []);
+      var p = places.find(function(x) { return x.id === pid; });
+      if (p) setHomeBaseForActiveTown("🏠 " + p.name, p.lat, p.lng, p.address);
+    };
 
     window.togglePinVisited = function(pid) {
       if (!appState.mapSavedData[pid]) appState.mapSavedData[pid] = { visited: false };
@@ -1682,6 +2104,7 @@
       document.getElementById("settingPrimaryCurrency").value = appState.primaryCurrency;
       document.getElementById("settingHomeCurrency").value = appState.homeCurrency;
       document.getElementById("settingTargetDate").value = appState.targetEndDate;
+      document.getElementById("settingHomeTzOffset").value = String(appState.homeTzOffset !== undefined ? appState.homeTzOffset : 8);
       document.getElementById("settingsModal").classList.remove("hidden");
     };
 
@@ -1691,6 +2114,7 @@
       appState.primaryCurrency = document.getElementById("settingPrimaryCurrency").value;
       appState.homeCurrency = document.getElementById("settingHomeCurrency").value;
       appState.targetEndDate = document.getElementById("settingTargetDate").value || appState.targetEndDate;
+      appState.homeTzOffset = parseFloat(document.getElementById("settingHomeTzOffset").value);
       document.getElementById("headerMainTitle").textContent = appState.mainTitle;
       saveState();
       closeModal("settingsModal");
@@ -1712,7 +2136,7 @@
       var blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "whv_planner_backup_" + getTodayStr(0) + ".json";
+      a.download = "whv_global_planner_backup_" + getTodayStr(0) + ".json";
       a.click();
     };
 
